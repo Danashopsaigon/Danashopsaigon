@@ -491,8 +491,8 @@ function prepareBulkImagePlan(files){
   });
   const groups=new Map(),unmatched=[];
   for(const file of files){
-    const base=file.name.replace(/\\.[^.]+$/,'').trim();
-    const m=base.match(/^(.*?)(?:[-_ ](\\d+))?$/);
+    const dot=file.name.lastIndexOf('.');const base=(dot>0?file.name.slice(0,dot):file.name).trim();
+    const m=base.match(/^(.*?)(?:[-_ ](\d+))?$/);
     const exactKey=base.toLowerCase(),strippedKey=(m?.[1]||base).trim().toLowerCase();
     let product=keyMap.get(exactKey)||keyMap.get(strippedKey),order=1;
     if(!product){
