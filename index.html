@@ -331,6 +331,21 @@
 .product .photo:focus-visible,.product .pname:focus-visible{outline:3px solid #9eb79e;outline-offset:3px}
 .product .pname:hover{color:var(--green);text-decoration:underline;text-underline-offset:3px}
 
+
+/* DANA product cards: mobile full-image Shopee-style layout */
+.categorytag{display:none!important}
+.product .pname{min-height:0;height:auto;margin:0 0 5px;line-height:1.4}
+.product .unit{display:block;margin:0 0 2px;line-height:1.35}
+@media(max-width:600px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch}
+  .product{display:flex;flex-direction:column;min-width:0}
+  .product .photo{width:100%;height:auto!important;aspect-ratio:3/4!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:#fff!important;position:relative!important}
+  .product .photo img{display:block!important;position:static!important;inset:auto!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center center!important;padding:0!important;margin:0!important;background:#fff!important}
+  .product .pbody{display:flex;flex:1;flex-direction:column;padding:10px 11px}
+  .product .pname{display:block;min-height:0!important;height:auto!important;margin:0 0 5px!important;line-height:1.35!important;font-size:12px!important;overflow-wrap:anywhere}
+  .product .unit{margin:0 0 2px!important;font-size:10px!important;line-height:1.35!important}
+}
+
 </style></head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
@@ -1109,47 +1124,3 @@ $('featuredPagePrice').addEventListener('change',e=>{featuredPagePriceType=e.tar
 window.addEventListener('popstate',()=>syncFeaturedPageFromUrl());
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));document.querySelectorAll('.modalback').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));init();
 </script></body></html>
-
-/* DANA mobile product image fit: portrait frame, full image, title below */
-@media(max-width:600px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch}
-  .product{display:flex;flex-direction:column;min-width:0}
-  .product .photo{
-    width:100%;
-    height:auto!important;
-    aspect-ratio:3/4!important;
-    min-height:0!important;
-    display:flex!important;
-    align-items:center!important;
-    justify-content:center!important;
-    overflow:hidden!important;
-    background:#fff!important;
-    position:relative!important;
-  }
-  .product .photo img{
-    display:block!important;
-    position:static!important;
-    inset:auto!important;
-    width:100%!important;
-    height:100%!important;
-    max-width:100%!important;
-    max-height:100%!important;
-    object-fit:contain!important;
-    object-position:center center!important;
-    padding:0!important;
-    margin:0!important;
-    background:#fff!important;
-  }
-  .product .pbody{display:flex;flex:1;flex-direction:column}
-  .product .pname{display:block;min-height:48px;margin:0 0 9px;overflow-wrap:anywhere}
-}
-
-/* Shopee-like product card spacing: image, title, unit, price */
-.categorytag{display:none!important}
-.product .pname{min-height:0;height:auto;margin:0 0 5px;line-height:1.4}
-.product .unit{display:block;margin:0 0 2px;line-height:1.35}
-@media(max-width:600px){
-  .product .pbody{padding:10px 11px}
-  .product .pname{min-height:0!important;height:auto!important;margin:0 0 5px!important;line-height:1.35!important;font-size:12px!important}
-  .product .unit{margin:0 0 2px!important;font-size:10px!important}
-}
