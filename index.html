@@ -1109,3 +1109,37 @@ $('featuredPagePrice').addEventListener('change',e=>{featuredPagePriceType=e.tar
 window.addEventListener('popstate',()=>syncFeaturedPageFromUrl());
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));document.querySelectorAll('.modalback').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));init();
 </script></body></html>
+
+/* DANA mobile product image fit: portrait frame, full image, title below */
+@media(max-width:600px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch}
+  .product{display:flex;flex-direction:column;min-width:0}
+  .product .photo{
+    width:100%;
+    height:auto!important;
+    aspect-ratio:3/4!important;
+    min-height:0!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    overflow:hidden!important;
+    background:#fff!important;
+    position:relative!important;
+  }
+  .product .photo img{
+    display:block!important;
+    position:static!important;
+    inset:auto!important;
+    width:100%!important;
+    height:100%!important;
+    max-width:100%!important;
+    max-height:100%!important;
+    object-fit:contain!important;
+    object-position:center center!important;
+    padding:0!important;
+    margin:0!important;
+    background:#fff!important;
+  }
+  .product .pbody{display:flex;flex:1;flex-direction:column}
+  .product .pname{display:block;min-height:48px;margin:0 0 9px;overflow-wrap:anywhere}
+}
