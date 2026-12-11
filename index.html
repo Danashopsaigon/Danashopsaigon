@@ -131,6 +131,26 @@
 .quote-actions{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1}.detail-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.detail-thumbs button{width:62px;height:62px;border:1px solid #d8dfd8;background:#fff;border-radius:8px;padding:3px;overflow:hidden;cursor:pointer}.detail-thumbs button.active{border:2px solid #365c4a}.detail-thumbs img{width:100%;height:100%;object-fit:contain}.detailphoto #detailMainImage{object-fit:contain}.image-preview-grid{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.image-preview-item{width:76px;position:relative}.image-preview-item img{width:76px;height:76px;object-fit:contain;border:1px solid #dce3dc;border-radius:8px;background:#fff}.image-preview-item button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:21px;height:21px;background:#9c4038;color:#fff;cursor:pointer}.image-preview-item small{display:block;overflow-wrap:anywhere;font-size:9px;color:#65736a}.admin-role-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #e8ede8;font-size:12px}.admin-role-row small{overflow-wrap:anywhere}.admin-subnote{font-size:11px;color:#748078;line-height:1.55}.progress-track{height:7px;border-radius:8px;background:#e8eee8;overflow:hidden;margin-top:7px}.progress-track span{display:block;height:100%;width:0;background:#547760;transition:width .15s}
 @media(max-width:700px){.toolbar{grid-template-columns:1fr}.quote-actions{grid-column:1}.detailview{grid-template-columns:1fr}.detailphoto{min-height:210px}}
 @media print{.topline,.header,.hero,.contact-footer,.toolbar input,.toolbar select,.quote-actions,.pagination,.detailbtn,.adminbtn{display:none!important}body{background:#fff!important;color:#111!important}.section{padding:0!important}.sectionhead{margin-bottom:12px}.product{break-inside:avoid;box-shadow:none!important;border:1px solid #ddd!important}.pbody{padding:8px!important}.grid{grid-template-columns:repeat(4,1fr)!important;gap:8px!important}.photo{height:100px!important}.price{font-size:14px!important}}
+
+/* Giờ mở cửa: hai cột cân đối trên cả máy tính và điện thoại */
+.contact-hours-badge{width:min(100%,560px);box-sizing:border-box;flex:1;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:17px;background:linear-gradient(135deg,#70442f,#593522);border-radius:13px}
+.contact-hours-badge .hours-heading{font-size:11px;letter-spacing:.16em;text-align:center;color:#f2d6bd}
+.hours-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.hours-card{min-width:0;min-height:142px;box-sizing:border-box;padding:17px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #f5dfca66;border-radius:10px;background:#ffffff12;text-align:center}
+.hours-card .hours-day{font-size:clamp(10px,1.2vw,13px);font-weight:800;letter-spacing:.07em;color:#f3d0ad}
+.hours-card strong{font-family:'Playfair Display',serif;font-size:clamp(20px,2.2vw,27px);line-height:1.15;color:#fffaf3;white-space:nowrap}
+.hours-card i{font-style:normal;font-size:11px;color:#e9c6a6}
+.hours-sunday{background:#fff5e8;border:2px solid #e9c6a6;box-shadow:inset 0 0 0 1px #fff8}
+.hours-sunday .hours-day{color:#8b5637}
+.hours-sunday strong{color:#633d2b}
+.hours-sunday i{color:#8b5637}
+@media(max-width:700px){
+.contact-hours-badge{width:100%;padding:14px;gap:10px}
+.hours-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.hours-card{min-height:136px;padding:14px 6px;gap:8px}
+.hours-card .hours-day{font-size:10px}
+.hours-card strong{font-size:clamp(17px,4.5vw,22px)}
+}
 </style></head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
@@ -156,13 +176,22 @@
         <a id="contactShopeeIcon" class="contact-social-shopee" href="https://shopee.vn/danashopsaigon" target="_blank" rel="noopener" aria-label="Gian hàng Shopee" title="Gian hàng Shopee"><img src="assets/shopee-logo.webp" alt="Shopee"></a>
       </div>
     </div>
-    <aside class="contact-hours-badge">
-      <span>GIỜ MỞ CỬA</span>
-      <strong id="contactHoursBadgeWeekday">08:00</strong>
-      <i>—</i>
-      <strong id="contactHoursBadgeClose">18:00</strong>
-      <small id="contactHoursBadgeNote">Thứ 2 – Thứ 7</small>
-      <small id="contactSunday">Chủ Nhật: 09:00–12:00 và 13:00–16:00</small>
+    <aside class="contact-hours-badge" aria-label="Giờ mở cửa DANA SHOP SAIGON">
+      <span class="hours-heading">GIỜ MỞ CỬA</span>
+      <div class="hours-columns">
+        <section class="hours-card hours-weekday">
+          <span class="hours-day">THỨ 2 – THỨ 7</span>
+          <strong id="contactHoursBadgeWeekday">08:00</strong>
+          <i>đến</i>
+          <strong id="contactHoursBadgeClose">18:00</strong>
+        </section>
+        <section class="hours-card hours-sunday">
+          <span class="hours-day">CHỦ NHẬT</span>
+          <strong>09:00 – 12:00</strong>
+          <i>và</i>
+          <strong>13:00 – 16:00</strong>
+        </section>
+      </div>
     </aside>
   </div>
   <div class="contact-map-wrap">
