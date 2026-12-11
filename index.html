@@ -671,7 +671,7 @@ function renderFeaturedCategoryEditor(){
     const p=products.find(x=>String(x.id)===slot.productId&&x.category===slot.category);
     return `<div class="featured-admin-slot" data-featured-slot="${i}">
       <div class="featured-admin-slot-top"><strong>Ô nổi bật ${String(i+1).padStart(2,'0')}</strong><label style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" data-featured-enabled="${i}" ${slot.enabled?'checked':''} style="width:16px;height:16px"> Hiển thị</label></div>
-      <label>Chọn danh mục<select data-featured-category="${i}"><option value="">-- Chọn danh mục --</option>${cats.map(c=>`<option value="${esc(c)}" ${slot.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+      <label>Chọn danh mục<select data-featured-category-select="${i}"><option value="">-- Chọn danh mục --</option>${cats.map(c=>`<option value="${esc(c)}" ${slot.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
       <label>Tìm sản phẩm làm ảnh đại diện<input type="search" data-featured-search="${i}" placeholder="Gõ tên sản phẩm..." autocomplete="off"></label>
       <div class="featured-product-results" data-featured-results="${i}"></div>
       <div class="featured-admin-preview" data-featured-preview="${i}">${p?.image?`<img src="${esc(p.image)}" alt="">`:''}<span>${p?esc(p.name):(slot.category?'Tự lấy ảnh đại diện trong danh mục':'Chưa chọn danh mục')}</span></div>
@@ -860,7 +860,7 @@ $('sHeroVideo').addEventListener('change',e=>{const file=e.target.files[0];if(!f
 $('saveFeaturedCategories').onclick=saveFeaturedCategories;
 $('featuredAdminGrid').addEventListener('change',e=>{
   const enabled=e.target.closest('[data-featured-enabled]');if(enabled){featuredCategoryDraft[Number(enabled.dataset.featuredEnabled)].enabled=enabled.checked;return}
-  const category=e.target.closest('[data-featured-category]');if(category){const i=Number(category.dataset.featuredCategory);featuredCategoryDraft[i].category=category.value;featuredCategoryDraft[i].productId='';renderFeaturedCategoryEditor()}
+  const category=e.target.closest('[data-featured-category-select]');if(category){const i=Number(category.dataset.featuredCategorySelect);featuredCategoryDraft[i].category=category.value;featuredCategoryDraft[i].productId='';renderFeaturedCategoryEditor()}
 });
 $('featuredAdminGrid').addEventListener('input',e=>{const search=e.target.closest('[data-featured-search]');if(search)showFeaturedProductMatches(Number(search.dataset.featuredSearch),search.value)});
 $('featuredAdminGrid').addEventListener('click',e=>{
