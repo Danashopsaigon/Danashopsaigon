@@ -690,7 +690,7 @@ function renderFeaturedCategoryEditor(){
       <label>Tìm sản phẩm để thêm vào nhóm<input type="search" data-featured-search="${i}" placeholder="Nhập tên sản phẩm..." autocomplete="off"></label>
       <div class="featured-product-results" data-featured-results="${i}"></div>
       <div class="featured-admin-preview" data-featured-preview="${i}">${cover?.image?`<img src="${esc(cover.image)}" alt="">`:''}<span>${selected.length} sản phẩm đã chọn ${cover?'· Ảnh: '+esc(cover.name):'· Chưa chọn ảnh đại diện'}</span></div>
-      <div class="featured-selected-list" data-featured-selected="${i}">${selected.map(p=>`<span>${esc(p.name)} <button type="button" data-featured-remove="${i}" data-product-id="${esc(p.id)}" aria-label="Bỏ sản phẩm">×</button> ${String(p.id)===String(slot.coverProductId)?'<b>Ảnh đại diện</b>':`<button type="button" class="action light" data-featured-cover="${i}" data-product-id="${esc(p.id)}" style="font-size:9px;padding:5px 7px;border:1px solid #b9cdbb;border-radius:5px;background:#edf5ed;color:#315b3d;font-weight:700">Cập nhật ảnh đại diện</button>`}</span>`).join('')}</div>
+      <div class="featured-selected-list" data-featured-selected="${i}">${selected.map(p=>`<span>${esc(p.name)} <button type="button" data-featured-remove="${i}" data-product-id="${esc(p.id)}" aria-label="Bỏ sản phẩm">×</button> ${String(p.id)===String(slot.coverProductId)?'<b>Ảnh đại diện hiện tại</b>':''}<button type="button" class="action light" data-featured-cover="${i}" data-product-id="${esc(p.id)}" style="font-size:9px;padding:5px 7px;border:1px solid #b9cdbb;border-radius:5px;background:#edf5ed;color:#315b3d;font-weight:700">Cập nhật ảnh đại diện</button></span>`).join('')}</div>
     </div>`;
   }).join('');
 }
