@@ -904,8 +904,8 @@ $('featuredAdminGrid').addEventListener('click',e=>{
   const remove=e.target.closest('[data-featured-remove]');if(remove){const i=Number(remove.dataset.featuredRemove),id=String(remove.dataset.productId),slot=featuredCategoryDraft[i];slot.productIds=slot.productIds.filter(x=>x!==id);if(slot.coverProductId===id)slot.coverProductId=slot.productIds[0]||'';renderFeaturedCategoryEditor();return}
   const cover=e.target.closest('[data-featured-cover]');if(cover){const i=Number(cover.dataset.featuredCover);featuredCategoryDraft[i].coverProductId=String(cover.dataset.productId);renderFeaturedCategoryEditor();return}
   const pick=e.target.closest('[data-featured-pick-cover]');if(pick){const i=Number(pick.dataset.featuredPickCover);$('featuredAdminGrid').querySelector('[data-featured-cover-upload="'+i+'"]').click();return}
-  const tile=e.target.closest('[data-featured-index]');if(tile){const title=tile.querySelector('.featured-name')?.textContent||'';const slot=getFeaturedSlots().find(x=>x.title===title);openFeaturedPage(slot)}
 });
+$('featuredGrid').addEventListener('click',e=>{const tile=e.target.closest('[data-featured-index]');if(!tile)return;const index=Number(tile.dataset.featuredIndex);const slot=getFeaturedSlots().filter(x=>x&&x.enabled&&x.title&&Array.isArray(x.productIds)&&x.productIds.length).slice(0,20).filter(x=>x.productIds.some(id=>products.some(p=>String(p.id)===String(id))))[index];if(slot)openFeaturedPage(slot);else toast('Danh mục này chưa có sản phẩm hợp lệ.');});
 $('clearFeaturedFilter').addEventListener('click',()=>closeFeaturedPage());
 $('backFeaturedHome').addEventListener('click',()=>closeFeaturedPage());
 $('featuredPagePrice').addEventListener('change',e=>{featuredPagePriceType=e.target.value;page=1;renderFeaturedPage()});
