@@ -73,6 +73,8 @@
 <label>Màu thẻ DANA<input id="sArtCardColor" type="color" value="#f8f7ef"></label>
 <label>Kiểu chữ tiêu đề<select id="sTitleFont"><option value="Playfair Display">Playfair Display – cổ điển sang trọng</option><option value="DM Sans">DM Sans – hiện đại</option><option value="Arial">Arial – phổ biến như Word</option><option value="Arial Black">Arial Black – đậm</option><option value="Calibri">Calibri – mặc định Office</option><option value="Aptos">Aptos – Office mới</option><option value="Cambria">Cambria – văn bản trang trọng</option><option value="Georgia">Georgia – serif dễ đọc</option><option value="Times New Roman">Times New Roman – cổ điển</option><option value="Garamond">Garamond – thanh lịch</option><option value="Palatino Linotype">Palatino Linotype – sách báo</option><option value="Book Antiqua">Book Antiqua – cổ điển</option><option value="Verdana">Verdana – rõ nét</option><option value="Tahoma">Tahoma – gọn gàng</option><option value="Trebuchet MS">Trebuchet MS – thân thiện</option><option value="Century Gothic">Century Gothic – hình học</option><option value="Segoe UI">Segoe UI – giao diện Windows</option><option value="Franklin Gothic Medium">Franklin Gothic Medium – mạnh mẽ</option><option value="Impact">Impact – tiêu đề nổi bật</option><option value="Courier New">Courier New – máy đánh chữ</option><option value="Comic Sans MS">Comic Sans MS – vui nhộn</option><option value="Roboto">Roboto – hiện đại</option><option value="Open Sans">Open Sans – dễ đọc</option><option value="Montserrat">Montserrat – đậm chất thương hiệu</option><option value="Lato">Lato – cân đối</option><option value="Merriweather">Merriweather – serif</option><option value="Lora">Lora – biên tập</option><option value="Oswald">Oswald – tiêu đề</option><option value="Nunito">Nunito – bo tròn</option><option value="Poppins">Poppins – hình học</option></select></label>
 <label>Kiểu banner<select id="sHeroMediaMode"><option value="slideshow">Trình chiếu nhiều ảnh</option><option value="video">Video tự lặp</option><option value="single">Một ảnh tĩnh</option></select></label>
+<label>Cách hiển thị ảnh/video<select id="sHeroFit"><option value="contain">Hiển thị đầy đủ, không cắt</option><option value="cover">Lấp đầy khung, có thể cắt</option></select><small>Chọn “Hiển thị đầy đủ” để không mất nội dung ảnh.</small></label>
+<label>Vị trí ảnh/video<select id="sHeroPosition"><option value="center">Chính giữa</option><option value="top">Phía trên</option><option value="bottom">Phía dưới</option><option value="left">Bên trái</option><option value="right">Bên phải</option></select></label>
 <label class="wide">Tải ảnh banner (có thể chọn nhiều ảnh)<input id="sHeroImages" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>Mỗi ảnh tối đa 5MB. Các ảnh sẽ tự chuyển lần lượt, sau ảnh cuối tự quay lại ảnh đầu.</small></label>
 <label class="wide">Hoặc tải video banner (MP4, WEBM – tối đa 30MB)<input id="sHeroVideo" type="file" accept="video/mp4,video/webm"><small>Video tự phát, tắt tiếng, chạy lặp liên tục. Nếu chọn video, video sẽ được ưu tiên thay cho trình chiếu ảnh.</small></label>
 <label class="wide"><small id="sHeroImageStatus">Chưa chọn nội dung mới. Banner hiện tại sẽ được giữ nguyên.</small></label>
@@ -192,6 +194,8 @@ function renderHeroMedia(raw,bg='#d3ddcf'){
   art.querySelector('.hero-media-layer')?.remove();
   art.querySelector('.hero-media-dots')?.remove();
   const media=readHeroMedia(raw);
+  const fit=media?.fit==='cover'?'cover':'contain';
+  const position=['center','top','bottom','left','right'].includes(media?.position)?media.position:'center';
   const card=art.querySelector('.art-card');
   art.style.background=`linear-gradient(135deg,${bg},${bg})`;
   if(!media||(!media.video&&!media.images?.length)){
@@ -202,14 +206,14 @@ function renderHeroMedia(raw,bg='#d3ddcf'){
   const layer=document.createElement('div');layer.className='hero-media-layer';art.appendChild(layer);
   if(media.video){
     const video=document.createElement('video');
-    video.src=media.video;video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
+    video.src=media.video;video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.style.objectFit=fit;video.style.objectPosition=position;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
     layer.appendChild(video);video.play().catch(()=>{});
     return;
   }
   const urls=media.images||[];
   if(!urls.length){if(card)card.style.display='';return}
   let current=0;
-  const imgs=urls.map((url,i)=>{const im=document.createElement('img');im.src=url;im.alt='DANA SHOP SAIGON banner '+(i+1);if(i===0)im.classList.add('active');layer.appendChild(im);return im});
+  const imgs=urls.map((url,i)=>{const im=document.createElement('img');im.src=url;im.alt='DANA SHOP SAIGON banner '+(i+1);im.style.objectFit=fit;im.style.objectPosition=position;if(i===0)im.classList.add('active');layer.appendChild(im);return im});
   if(urls.length>1){
     const dots=document.createElement('div');dots.className='hero-media-dots';
     urls.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Xem ảnh banner '+(i+1));if(i===0)b.classList.add('active');b.onclick=()=>show(i);dots.appendChild(b)});
@@ -271,6 +275,8 @@ function fillSiteSettingsForm(){
   $('sArtCardColor').value=x.hero_art_card_color||'#f8f7ef';
   const savedMedia=readHeroMedia(x.hero_image_url);
   $('sHeroMediaMode').value=savedMedia?.video?'video':(savedMedia?.images?.length>1?'slideshow':'single');
+  $('sHeroFit').value=savedMedia?.fit==='cover'?'cover':'contain';
+  $('sHeroPosition').value=['center','top','bottom','left','right'].includes(savedMedia?.position)?savedMedia.position:'center';
   $('sHeroImageStatus').textContent=savedMedia?.video?'Đang dùng video banner. Chọn video mới để thay thế.':(savedMedia?.images?.length?`Đang dùng ${savedMedia.images.length} ảnh banner. Chọn ảnh mới để thay thế.`:'Chưa có ảnh/video riêng; đang dùng thiết kế DANA mặc định.');
   $('sHeroImages').value='';$('sHeroVideo').value='';
   $('sContactFacebook').value=x.contact_facebook||'';$('sContactShopee').value=x.contact_shopee||'';
@@ -282,6 +288,7 @@ function fillSiteSettingsForm(){
 async function saveSiteSettings(){
   const btn=$('saveSiteSettings');btn.disabled=true;btn.textContent='Đang lưu...';
   try{
+    let mediaConfig=readHeroMedia(currentSiteSettings?.hero_image_url)||null;
     let imageUrl=currentSiteSettings?.hero_image_url||null;
     const imageFiles=[...$('sHeroImages').files];
     const videoFile=$('sHeroVideo').files[0];
@@ -294,7 +301,7 @@ async function saveSiteSettings(){
       const {error:upErr}=await db.storage.from('dana-products').upload(path,videoFile,{upsert:false,contentType:videoFile.type});
       if(upErr)throw upErr;
       const {data:pub}=db.storage.from('dana-products').getPublicUrl(path);
-      imageUrl='DANA_MEDIA:'+JSON.stringify({mode:'video',video:pub.publicUrl});
+      mediaConfig={mode:'video',video:pub.publicUrl};
     }else if(imageFiles.length){
       if(imageFiles.length>12)throw new Error('Bạn có thể tải tối đa 12 ảnh cho một banner.');
       const urls=[];
@@ -307,7 +314,12 @@ async function saveSiteSettings(){
         if(upErr)throw upErr;
         const {data:pub}=db.storage.from('dana-products').getPublicUrl(path);urls.push(pub.publicUrl);
       }
-      imageUrl='DANA_MEDIA:'+JSON.stringify({mode:$('sHeroMediaMode').value==='single'?'single':'slideshow',images:urls});
+      mediaConfig={mode:$('sHeroMediaMode').value==='single'?'single':'slideshow',images:urls};
+    }
+    if(mediaConfig&&(mediaConfig.video||mediaConfig.images?.length)){
+      mediaConfig.fit=$('sHeroFit').value==='cover'?'cover':'contain';
+      mediaConfig.position=['center','top','bottom','left','right'].includes($('sHeroPosition').value)?$('sHeroPosition').value:'center';
+      imageUrl='DANA_MEDIA:'+JSON.stringify(mediaConfig);
     }
     const payload={
       id:'home',top_line:$('sTopLine').value.trim(),hero_eyebrow:$('sEyebrow').value.trim(),
