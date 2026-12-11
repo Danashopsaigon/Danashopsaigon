@@ -205,7 +205,114 @@
 .featured-selected-list b{font-size:8px;color:#91643e}
 
 .featured-page{padding:34px 0 56px;min-height:65vh;background:#f8f8f5}.featured-page .featured-page-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px}.featured-page .featured-page-head h1{font-family:'Playfair Display',serif;font-size:clamp(26px,4vw,38px);margin:5px 0;color:#17392e}.featured-page .featured-page-head p{color:#718078;margin:6px 0 0}.featured-page .featured-page-tools{display:flex;align-items:center;gap:12px}.featured-page .featured-page-count{color:#66766d;font-size:14px}.featured-page .grid{margin-top:18px}.featured-page .back-featured{border:1px solid #d8e2d7;background:#fff;color:#214c3b;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:700}.featured-page[hidden]{display:none!important}@media(max-width:650px){.featured-page{padding:22px 0 40px}.featured-page .featured-page-head{align-items:flex-start;flex-direction:column}.featured-page .featured-page-tools{width:100%;justify-content:space-between}}
-@media(max-width:700px){.modalback{padding:10px;align-items:center}.modal{width:100%;max-width:100%;max-height:calc(100dvh - 20px);padding:16px;border-radius:14px;box-sizing:border-box}.modalhead{top:-16px;margin-bottom:14px;padding:7px 0 12px}.modalhead h3{font-size:22px}.close{width:40px;height:40px;flex:none}.detailview{display:flex;flex-direction:column;gap:16px}.detailphoto{width:100%;aspect-ratio:1/1;max-height:min(42vh,360px);min-height:0}.detail-thumbs{display:flex;gap:8px;overflow-x:auto;padding:8px 0}.detail-thumbs button{width:58px;height:58px;flex:none}.detail-info h2{font-size:22px}.detail-unit{font-size:14px}.detail-prices,.detail-description{padding:12px;margin:12px 0}.detail-prices>div{font-size:13px}.detail-description p{font-size:14px;line-height:1.75}.adminform{grid-template-columns:1fr}.adminform .wide{grid-column:1}.adminform input,.adminform select,.adminform textarea{font-size:16px;box-sizing:border-box;width:100%}}</style></head>
+@media(max-width:700px){.modalback{padding:10px;align-items:center}.modal{width:100%;max-width:100%;max-height:calc(100dvh - 20px);padding:16px;border-radius:14px;box-sizing:border-box}.modalhead{top:-16px;margin-bottom:14px;padding:7px 0 12px}.modalhead h3{font-size:22px}.close{width:40px;height:40px;flex:none}.detailview{display:flex;flex-direction:column;gap:16px}.detailphoto{width:100%;aspect-ratio:1/1;max-height:min(42vh,360px);min-height:0}.detail-thumbs{display:flex;gap:8px;overflow-x:auto;padding:8px 0}.detail-thumbs button{width:58px;height:58px;flex:none}.detail-info h2{font-size:22px}.detail-unit{font-size:14px}.detail-prices,.detail-description{padding:12px;margin:12px 0}.detail-prices>div{font-size:13px}.detail-description p{font-size:14px;line-height:1.75}.adminform{grid-template-columns:1fr}.adminform .wide{grid-column:1}.adminform input,.adminform select,.adminform textarea{font-size:16px;box-sizing:border-box;width:100%}}
+/* Product detail modal: large uncropped image + independent vertical content scroll */
+#detailModal{padding:12px;align-items:center;justify-content:center}
+#detailModal .modal{
+  width:min(1120px,100%);
+  height:min(92dvh,940px);
+  max-height:92dvh;
+  padding:0 24px 20px;
+  border-radius:16px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  overscroll-behavior:contain;
+}
+#detailModal .modalhead{
+  position:relative;
+  top:auto;
+  flex:none;
+  margin:0 -24px 0;
+  padding:20px 24px 16px;
+  border-bottom:1px solid #edf0ec;
+}
+#detailModal .modalhead h3{font-size:clamp(22px,3vw,30px)}
+#detailContent{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  padding:18px 2px 8px;
+}
+#detailContent .detailview{
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  align-items:start;
+  gap:26px;
+}
+#detailContent .detailphoto{
+  width:100%;
+  height:min(66dvh,680px);
+  min-height:360px;
+  max-height:none;
+  aspect-ratio:auto;
+  background:#f7f8f5;
+  border:1px solid #edf0ec;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+#detailContent .detailphoto img,
+#detailContent .detailphoto #detailMainImage{
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain !important;
+  object-position:center;
+}
+#detailContent .detail-info{min-width:0;padding:4px 0 20px}
+#detailContent .detail-info h2{font-size:clamp(22px,2.5vw,30px);line-height:1.3}
+#detailContent .detail-unit{font-size:15px;line-height:1.6}
+#detailContent .detail-prices,
+#detailContent .detail-description{padding:16px;margin:16px 0;border-radius:12px}
+#detailContent .detail-prices>div{padding:12px 0;font-size:15px;line-height:1.5}
+#detailContent .detail-description p{font-size:15px;line-height:1.85}
+#detailContent .detail-contact-note{font-size:14px;line-height:1.7}
+@media(max-width:700px){
+  #detailModal{padding:8px;align-items:center}
+  #detailModal .modal{
+    width:100%;
+    height:calc(100dvh - 16px);
+    max-height:calc(100dvh - 16px);
+    padding:0 14px 14px;
+    border-radius:15px;
+  }
+  #detailModal .modalhead{
+    margin:0 -14px;
+    padding:15px 14px 13px;
+  }
+  #detailModal .modalhead h3{font-size:24px}
+  #detailContent{padding:14px 0 8px}
+  #detailContent .detailview{display:flex;flex-direction:column;gap:18px}
+  #detailContent .detail-gallery{width:100%}
+  #detailContent .detailphoto{
+    width:100%;
+    height:56dvh;
+    min-height:300px;
+    max-height:620px;
+    aspect-ratio:auto;
+    background:#f7f8f5;
+  }
+  #detailContent .detail-info{width:100%;padding:0 1px 18px}
+  #detailContent .detail-info h2{font-size:24px;line-height:1.35}
+  #detailContent .detail-unit{font-size:15px;margin:10px 0 16px}
+  #detailContent .detail-prices,
+  #detailContent .detail-description{padding:14px;margin:13px 0}
+  #detailContent .detail-prices>div{font-size:15px;padding:12px 0}
+  #detailContent .detail-description p{font-size:15px;line-height:1.85}
+  #detailContent .detail-thumbs{overflow-x:auto;flex-wrap:nowrap;padding:10px 1px}
+  #detailContent .detail-thumbs button{width:64px;height:64px;flex:0 0 64px}
+}
+
+</style></head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
 <header class="header"><div class="wrap nav"><a class="brand" href="#top"><span class="brandmark">D</span><span><strong>DANA SHOP</strong><small>SAIGON · BAKING SUPPLIES</small></span></a><div class="navright"><a class="navlink" href="#catalog">Danh mục sản phẩm</a><a class="navlink" href="#contact">Liên hệ</a><button class="adminbtn" id="adminOpen">QUẢN TRỊ ↗</button></div></div></header>
