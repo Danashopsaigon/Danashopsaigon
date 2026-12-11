@@ -632,7 +632,7 @@ function normalizePolicies(value){
 }
 function renderPolicies(value){
   const items=normalizePolicies(value);
-  $('publicPolicyList').innerHTML=items.map(item=>`<details class="policy-item"><summary>${esc(item.title)}</summary><div class="policy-content ${item.content.trim()?'':'policy-empty'}">${item.content.trim()?esc(item.content).split(/\\r?\\n/).map(line=>line?'<p>'+line+'</p>':'<p>&nbsp;</p>').join(''):'Nội dung đang được cập nhật.'}</div></details>`).join('');
+  $('publicPolicyList').innerHTML=items.map(item=>`<details class="policy-item"><summary>${esc(item.title)}</summary><div class="policy-content ${item.content.trim()?'':'policy-empty'}">${item.content.trim()?esc(item.content).split(/\r?\n/).map(line=>line?'<p>'+line+'</p>':'<p>&nbsp;</p>').join(''):'Nội dung đang được cập nhật.'}</div></details>`).join('');
 }
 function applySiteSettings(v){
   const x={...DEFAULT_SITE_SETTINGS,...(v||{})};
