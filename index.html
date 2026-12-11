@@ -30,6 +30,7 @@
 }
 
 .palette-presets{grid-column:1/-1;padding:10px 0}.palette-presets strong{display:block;font-size:11px;color:#53645a;margin-bottom:8px}.palette-buttons{display:flex;gap:7px;flex-wrap:wrap}.palette-buttons button{border:1px solid #d7e0d6;background:#fff;border-radius:20px;padding:7px 11px;font-size:10px;color:#31483d}.palette-buttons button:hover{background:#e9eee6}.site-settings-grid input[type=color]{width:100%;height:38px;cursor:pointer;border-radius:5px}.site-settings-grid label:has(input[type=color]){align-content:start}.hero-art{position:relative;overflow:hidden;background-position:center;background-size:cover}.hero-media-layer{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}.hero-media-layer img,.hero-media-layer video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;opacity:0;transition:opacity .9s ease}.hero-media-layer img.active{opacity:1}.hero-media-layer video{opacity:1}.hero-media-layer:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.06),rgba(0,0,0,0));pointer-events:none}.hero-media-dots{position:absolute;z-index:3;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px}.hero-media-dots button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:#ffffff80;cursor:pointer}.hero-media-dots button.active{background:#fff;transform:scale(1.25)}
+.banner-editor-preview{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px;padding:10px;border:1px dashed #cbd8ca;border-radius:7px;background:#f8faf7;min-height:84px}.banner-editor-item{width:100px;position:relative;border:1px solid #d8e2d7;border-radius:6px;background:#fff;padding:5px;cursor:grab}.banner-editor-item.dragging{opacity:.4}.banner-editor-item img,.banner-editor-item video{width:88px;height:66px;object-fit:contain;background:#f1f4ef;display:block;border-radius:3px}.banner-editor-item small{display:block;font-size:9px;color:#68776d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.banner-editor-item button{position:absolute;right:-7px;top:-7px;width:22px;height:22px;border:0;border-radius:50%;background:#a4473e;color:#fff;font-size:15px;line-height:1;cursor:pointer}.banner-preview-empty{font-size:11px;color:#839087;padding:12px}
 .quote-actions{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1}.detail-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.detail-thumbs button{width:62px;height:62px;border:1px solid #d8dfd8;background:#fff;border-radius:8px;padding:3px;overflow:hidden;cursor:pointer}.detail-thumbs button.active{border:2px solid #365c4a}.detail-thumbs img{width:100%;height:100%;object-fit:contain}.detailphoto #detailMainImage{object-fit:contain}.image-preview-grid{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.image-preview-item{width:76px;position:relative}.image-preview-item img{width:76px;height:76px;object-fit:contain;border:1px solid #dce3dc;border-radius:8px;background:#fff}.image-preview-item button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:21px;height:21px;background:#9c4038;color:#fff;cursor:pointer}.image-preview-item small{display:block;overflow-wrap:anywhere;font-size:9px;color:#65736a}.admin-role-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #e8ede8;font-size:12px}.admin-role-row small{overflow-wrap:anywhere}.admin-subnote{font-size:11px;color:#748078;line-height:1.55}.progress-track{height:7px;border-radius:8px;background:#e8eee8;overflow:hidden;margin-top:7px}.progress-track span{display:block;height:100%;width:0;background:#547760;transition:width .15s}
 @media(max-width:700px){.toolbar{grid-template-columns:1fr}.quote-actions{grid-column:1}.detailview{grid-template-columns:1fr}.detailphoto{min-height:210px}}
 @media print{.topline,.header,.hero,.contact-footer,.toolbar input,.toolbar select,.quote-actions,.pagination,.detailbtn,.adminbtn{display:none!important}body{background:#fff!important;color:#111!important}.section{padding:0!important}.sectionhead{margin-bottom:12px}.product{break-inside:avoid;box-shadow:none!important;border:1px solid #ddd!important}.pbody{padding:8px!important}.grid{grid-template-columns:repeat(4,1fr)!important;gap:8px!important}.photo{height:100px!important}.price{font-size:14px!important}}
@@ -79,9 +80,10 @@
 <label>Kiểu banner<select id="sHeroMediaMode"><option value="slideshow">Trình chiếu nhiều ảnh</option><option value="video">Video tự lặp</option><option value="single">Một ảnh tĩnh</option></select></label>
 <label>Cách hiển thị ảnh/video<select id="sHeroFit"><option value="contain">Hiển thị đầy đủ, không cắt</option><option value="cover">Lấp đầy khung, có thể cắt</option></select><small>Chọn “Hiển thị đầy đủ” để không mất nội dung ảnh.</small></label>
 <label>Vị trí ảnh/video<select id="sHeroPosition"><option value="center">Chính giữa</option><option value="top">Phía trên</option><option value="bottom">Phía dưới</option><option value="left">Bên trái</option><option value="right">Bên phải</option></select></label>
-<label class="wide">Tải ảnh banner (có thể chọn nhiều ảnh)<input id="sHeroImages" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>Mỗi ảnh tối đa 5MB. Các ảnh sẽ tự chuyển lần lượt, sau ảnh cuối tự quay lại ảnh đầu.</small></label>
-<label class="wide">Hoặc tải video banner (MP4, WEBM – tối đa 45MB)<input id="sHeroVideo" type="file" accept="video/mp4,video/webm"><small>Video tự phát, tắt tiếng, chạy lặp liên tục. Nếu chọn video, video sẽ được ưu tiên thay cho trình chiếu ảnh.</small></label>
-<label class="wide"><small id="sHeroImageStatus">Chưa chọn nội dung mới. Banner hiện tại sẽ được giữ nguyên.</small></label>
+<label class="wide">Tải ảnh banner (có thể chọn nhiều ảnh)<input id="sHeroImages" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>Mỗi ảnh tối đa 5MB. Có thể thêm ảnh, xóa từng ảnh và kéo thả để đổi thứ tự.</small></label>
+<label>Thời gian chuyển ảnh<select id="sHeroInterval"><option value="3">3 giây</option><option value="5">5 giây</option><option value="7">7 giây</option><option value="10">10 giây</option></select></label>
+<label class="wide">Hoặc tải video banner (MP4, WEBM – tối đa 45MB)<input id="sHeroVideo" type="file" accept="video/mp4,video/webm"><small>Video tự phát, tắt tiếng, chạy lặp liên tục. Chọn video sẽ thay cho danh sách ảnh.</small></label>
+<div class="wide"><small id="sHeroImageStatus">Chưa chọn nội dung mới. Banner hiện tại sẽ được giữ nguyên.</small><div id="bannerEditorPreview" class="banner-editor-preview" aria-live="polite"></div><small>Kéo thả các thẻ ảnh để sắp xếp. Bản xem trước này chưa công khai cho đến khi bạn bấm Lưu nội dung & banner.</small></div>
 </div>
 <div class="palette-presets wide">
 <strong>Bảng màu gợi ý</strong>
@@ -195,6 +197,33 @@ function readHeroMedia(raw){
   }
   return {mode:'single',images:[raw]};
 }
+let bannerDraftItems=[],bannerDraftVideo=null,bannerPreviewObjectUrls=[],bannerDraggingIndex=-1;
+function renderBannerEditorPreview(){
+  const box=$('bannerEditorPreview');if(!box)return;
+  bannerPreviewObjectUrls.forEach(url=>URL.revokeObjectURL(url));bannerPreviewObjectUrls=[];box.innerHTML='';
+  if(bannerDraftVideo){
+    const isFile=bannerDraftVideo instanceof File;const url=isFile?URL.createObjectURL(bannerDraftVideo):bannerDraftVideo;if(isFile)bannerPreviewObjectUrls.push(url);
+    const wrap=document.createElement('div');wrap.className='banner-editor-item';wrap.style.width='min(100%,440px)';
+    const video=document.createElement('video');video.src=url;video.muted=true;video.loop=true;video.playsInline=true;video.controls=true;video.style.cssText='width:100%;max-height:190px;object-fit:contain;background:#f1f4ef';
+    const label=document.createElement('small');label.textContent=isFile?bannerDraftVideo.name:'Video banner hiện tại';
+    const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='Bỏ video';remove.onclick=()=>{bannerDraftVideo=null;$('sHeroVideo').value='';renderBannerEditorPreview()};
+    wrap.append(video,label,remove);box.append(wrap);return;
+  }
+  if(!bannerDraftItems.length){box.innerHTML='<div class="banner-preview-empty">Chưa có ảnh banner. Chọn ảnh để xem trước tại đây.</div>';return}
+  bannerDraftItems.forEach((item,index)=>{
+    const url=item.kind==='file'?URL.createObjectURL(item.file):item.url;if(item.kind==='file')bannerPreviewObjectUrls.push(url);
+    const wrap=document.createElement('div');wrap.className='banner-editor-item';wrap.draggable=true;
+    const img=document.createElement('img');img.src=url;img.alt='Ảnh banner '+(index+1);
+    const label=document.createElement('small');label.textContent=(index+1)+'. '+(item.kind==='file'?item.file.name:'Ảnh đã lưu');
+    const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='Xóa ảnh này';remove.onclick=()=>{bannerDraftItems.splice(index,1);renderBannerEditorPreview()};
+    wrap.append(img,label,remove);
+    wrap.addEventListener('dragstart',e=>{bannerDraggingIndex=index;wrap.classList.add('dragging');e.dataTransfer.effectAllowed='move'});
+    wrap.addEventListener('dragend',()=>{bannerDraggingIndex=-1;wrap.classList.remove('dragging')});
+    wrap.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move'});
+    wrap.addEventListener('drop',e=>{e.preventDefault();const from=bannerDraggingIndex;if(from<0||from===index)return;const moved=bannerDraftItems.splice(from,1)[0];bannerDraftItems.splice(index,0,moved);renderBannerEditorPreview()});
+    box.append(wrap);
+  });
+}
 function renderHeroMedia(raw,bg='#d3ddcf'){
   const art=document.querySelector('.hero-art');
   if(heroSlideTimer){clearInterval(heroSlideTimer);heroSlideTimer=null}
@@ -226,7 +255,8 @@ function renderHeroMedia(raw,bg='#d3ddcf'){
     urls.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Xem ảnh banner '+(i+1));if(i===0)b.classList.add('active');b.onclick=()=>show(i);dots.appendChild(b)});
     art.appendChild(dots);
     function show(n){current=n;imgs.forEach((im,j)=>im.classList.toggle('active',j===n));[...dots.children].forEach((b,j)=>b.classList.toggle('active',j===n))}
-    heroSlideTimer=setInterval(()=>show((current+1)%urls.length),4500);
+    const seconds=[3,5,7,10].includes(Number(media.intervalSeconds))?Number(media.intervalSeconds):5;
+    heroSlideTimer=setInterval(()=>show((current+1)%urls.length),seconds*1000);
   }
 }
 function applySiteSettings(v){
@@ -284,8 +314,11 @@ function fillSiteSettingsForm(){
   $('sHeroMediaMode').value=savedMedia?.video?'video':(savedMedia?.images?.length>1?'slideshow':'single');
   $('sHeroFit').value=savedMedia?.fit==='cover'?'cover':'contain';
   $('sHeroPosition').value=['center','top','bottom','left','right'].includes(savedMedia?.position)?savedMedia.position:'center';
-  $('sHeroImageStatus').textContent=savedMedia?.video?'Đang dùng video banner. Chọn video mới để thay thế.':(savedMedia?.images?.length?`Đang dùng ${savedMedia.images.length} ảnh banner. Chọn ảnh mới để thay thế.`:'Chưa có ảnh/video riêng; đang dùng thiết kế DANA mặc định.');
-  $('sHeroImages').value='';$('sHeroVideo').value='';
+  $('sHeroInterval').value=String([3,5,7,10].includes(Number(savedMedia?.intervalSeconds))?Number(savedMedia.intervalSeconds):5);
+  bannerDraftItems=(savedMedia?.images||[]).map(url=>({kind:'url',url}));
+  bannerDraftVideo=savedMedia?.video||null;
+  $('sHeroImageStatus').textContent=bannerDraftVideo?'Đang dùng video banner. Có thể thay hoặc xóa video.':(bannerDraftItems.length?'Đang dùng '+bannerDraftItems.length+' ảnh banner. Có thể thêm, xóa hoặc sắp xếp lại.':'Chưa có ảnh/video riêng; đang dùng thiết kế DANA mặc định.');
+  $('sHeroImages').value='';$('sHeroVideo').value='';renderBannerEditorPreview();
   $('sContactFacebook').value=x.contact_facebook||'';$('sContactShopee').value=x.contact_shopee||'';
   $('sContactPhone1').value=x.contact_phone_one||'';$('sContactPhone2').value=x.contact_phone_two||'';
   $('sContactZalo').value=x.contact_zalo||'';$('sContactMaps').value=x.contact_maps||'';
@@ -295,36 +328,38 @@ function fillSiteSettingsForm(){
 async function saveSiteSettings(){
   const btn=$('saveSiteSettings');btn.disabled=true;btn.textContent='Đang lưu...';
   try{
-    let mediaConfig=readHeroMedia(currentSiteSettings?.hero_image_url)||null;
-    let imageUrl=currentSiteSettings?.hero_image_url||null;
-    const imageFiles=[...$('sHeroImages').files];
-    const videoFile=$('sHeroVideo').files[0];
-    if(imageFiles.length&&videoFile)throw new Error('Vui lòng chọn ảnh hoặc video, không chọn cả hai cùng lúc.');
-    if(videoFile){
-      if(videoFile.size>45*1024*1024)throw new Error('Video vượt quá 45MB.');
-      if(!['video/mp4','video/webm'].includes(videoFile.type))throw new Error('Video chỉ hỗ trợ MP4 hoặc WEBM.');
-      const ext=videoFile.name.split('.').pop().toLowerCase();
-      const path=`banner/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-      await uploadLargeFile(videoFile,path,p=>{$('sHeroImageStatus').textContent=`Đang tải video: ${p}%`;});
-      const {data:pub}=db.storage.from('dana-products').getPublicUrl(path);
-      mediaConfig={mode:'video',video:pub.publicUrl};
-    }else if(imageFiles.length){
-      if(imageFiles.length>12)throw new Error('Bạn có thể tải tối đa 12 ảnh cho một banner.');
+    let mediaConfig=null,imageUrl=null;
+    if(bannerDraftVideo){
+      let videoUrl=bannerDraftVideo;
+      if(bannerDraftVideo instanceof File){
+        if(bannerDraftVideo.size>45*1024*1024)throw new Error('Video vượt quá 45MB.');
+        if(!['video/mp4','video/webm'].includes(bannerDraftVideo.type))throw new Error('Video chỉ hỗ trợ MP4 hoặc WEBM.');
+        const ext=bannerDraftVideo.name.split('.').pop().toLowerCase();
+        const path='banner/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+        await uploadLargeFile(bannerDraftVideo,path,p=>{$('sHeroImageStatus').textContent='Đang tải video: '+p+'%';});
+        const {data:pub}=db.storage.from('dana-products').getPublicUrl(path);videoUrl=pub.publicUrl;
+      }
+      mediaConfig={mode:'video',video:videoUrl};
+    }else{
+      if(bannerDraftItems.length>12)throw new Error('Bạn có thể tải tối đa 12 ảnh cho một banner.');
       const urls=[];
-      for(const file of imageFiles){
-        if(file.size>5*1024*1024)throw new Error(`Ảnh ${file.name} vượt quá 5MB.`);
-        if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error(`Ảnh ${file.name} không đúng định dạng JPG, PNG hoặc WEBP.`);
+      for(const item of bannerDraftItems){
+        if(item.kind==='url'){urls.push(item.url);continue}
+        const file=item.file;
+        if(file.size>5*1024*1024)throw new Error('Ảnh '+file.name+' vượt quá 5MB.');
+        if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Ảnh '+file.name+' không đúng định dạng JPG, PNG hoặc WEBP.');
         const ext=file.name.split('.').pop().toLowerCase();
-        const path=`banner/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+        const path='banner/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
         const {error:upErr}=await db.storage.from('dana-products').upload(path,file,{upsert:false,contentType:file.type});
         if(upErr)throw upErr;
         const {data:pub}=db.storage.from('dana-products').getPublicUrl(path);urls.push(pub.publicUrl);
       }
-      mediaConfig={mode:$('sHeroMediaMode').value==='single'?'single':'slideshow',images:urls};
+      if(urls.length)mediaConfig={mode:$('sHeroMediaMode').value==='single'?'single':'slideshow',images:urls};
     }
-    if(mediaConfig&&(mediaConfig.video||mediaConfig.images?.length)){
+    if(mediaConfig){
       mediaConfig.fit=$('sHeroFit').value==='cover'?'cover':'contain';
       mediaConfig.position=['center','top','bottom','left','right'].includes($('sHeroPosition').value)?$('sHeroPosition').value:'center';
+      mediaConfig.intervalSeconds=Number($('sHeroInterval').value)||5;
       imageUrl='DANA_MEDIA:'+JSON.stringify(mediaConfig);
     }
     const payload={
@@ -475,5 +510,7 @@ function exportJson(){download('dana-products-backup.json',JSON.stringify(produc
 function parseCSV(text){const rows=[];let row=[],cell='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&q&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell=''}else cell+=c}row.push(cell);if(row.some(x=>x.trim()))rows.push(row);return rows}
 $('importCsv').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const rows=parseCSV((await f.text()).replace(/^\uFEFF/,''));if(rows.length<2)throw new Error('File CSV không có dữ liệu');const map={'Tên mặt hàng':0,'Nhóm mặt hàng':1,'Đơn vị tính':2,'Giá bán':3,'Giá bán sỉ':4,'Giá bán si':4,'Giá bán buôn':5,'Giá bán buon':5,'Giá bán đại lý':6,'Giá bán dai li':6};const header=rows[0].map(x=>x.trim());const idx=header.map(h=>map[h]);if(idx[0]===undefined)throw new Error('Không nhận diện được cột Tên mặt hàng');const imported=rows.slice(1).map(r=>({name:r[idx[0]]||'',category:r[idx[1]]||'Chưa phân nhóm',unit:r[idx[2]]||null,price_retail:+(r[idx[3]]||0),price_wholesale:+(r[idx[4]]||0),price_bulk:+(r[idx[5]]||0),price_agent:+(r[idx[6]]||0),is_active:true})).filter(p=>p.name.trim());if(!confirm(`Thêm ${imported.length} sản phẩm mới vào hệ thống? Sản phẩm cũ sẽ được giữ nguyên.`))return;for(let i=0;i<imported.length;i+=200){const {error}=await db.from('products').insert(imported.slice(i,i+200));if(error)throw error}await loadProducts();renderAdmin();toast(`Đã nhập ${imported.length} sản phẩm`)}catch(err){toast('Nhập CSV thất bại: '+err.message)}finally{e.target.value=''}});
 $('fImage').addEventListener('change',e=>{const files=[...e.target.files];if(files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type))){toast('Chỉ hỗ trợ JPG, PNG hoặc WebP');e.target.value='';return}if(files.some(f=>f.size>5*1024*1024)){toast('Mỗi ảnh sản phẩm tối đa 5MB.');e.target.value='';return}if(chosenImages.length+files.length>12){toast('Mỗi sản phẩm tối đa 12 ảnh.');e.target.value='';return}chosenFiles=files;renderImagePreview()});
-$('search').addEventListener('input',()=>{page=1;render()});$('category').addEventListener('change',()=>{page=1;render()});$('priceType').addEventListener('change',render);$('adminOpen').onclick=openAdmin;$('loginBtn').onclick=login;$('adminPassword').addEventListener('keydown',e=>{if(e.key==='Enter')login()});$('saveSiteSettings').onclick=saveSiteSettings;$('saveContactSettings').onclick=saveContactSettings;$('clearHeroImage').onclick=clearHeroImage;$('addNew').onclick=addNew;$('saveProduct').onclick=saveProduct;$('cancelEdit').onclick=clearEditor;$('adminSearch').addEventListener('input',renderAdmin);$('exportJson').onclick=exportJson;$('exportCsv').onclick=exportCsv;$('downloadPriceTemplate').onclick=downloadPriceTemplate;$('signOutBtn').onclick=signOut;$('copyQuoteLink').onclick=copyQuoteLink;$('printQuote').onclick=printQuote;$('grantAdminBtn').onclick=grantAdminAccess;$('refreshAdminAccess').onclick=loadAdminAccess;$('renameCategoryBtn').onclick=renameCategory;$('bulkImagesInput').addEventListener('change',async e=>{const files=[...e.target.files];if(files.length)try{await bulkUploadProductImages(files)}catch(err){toast('Tải ảnh hàng loạt thất bại: '+err.message)}finally{e.target.value=''}});document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));document.querySelectorAll('.modalback').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));init();
+$('search').addEventListener('input',()=>{page=1;render()});$('category').addEventListener('change',()=>{page=1;render()});$('priceType').addEventListener('change',render);$('adminOpen').onclick=openAdmin;$('loginBtn').onclick=login;$('adminPassword').addEventListener('keydown',e=>{if(e.key==='Enter')login()});$('saveSiteSettings').onclick=saveSiteSettings;$('saveContactSettings').onclick=saveContactSettings;$('clearHeroImage').onclick=clearHeroImage;
+$('sHeroImages').addEventListener('change',e=>{const files=[...e.target.files];if(!files.length)return;if(files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type))){toast('Chỉ hỗ trợ ảnh JPG, PNG hoặc WEBP.');e.target.value='';return}if(files.some(f=>f.size>5*1024*1024)){toast('Mỗi ảnh banner tối đa 5MB.');e.target.value='';return}if(bannerDraftItems.length+files.length>12){toast('Tối đa 12 ảnh banner.');e.target.value='';return}bannerDraftVideo=null;$('sHeroVideo').value='';bannerDraftItems.push(...files.map(file=>({kind:'file',file})));$('sHeroMediaMode').value=bannerDraftItems.length>1?'slideshow':'single';renderBannerEditorPreview();$('sHeroImageStatus').textContent='Đã chọn '+bannerDraftItems.length+' ảnh. Kéo thả để đổi thứ tự.';});
+$('sHeroVideo').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;if(!['video/mp4','video/webm'].includes(file.type)){toast('Video chỉ hỗ trợ MP4 hoặc WEBM.');e.target.value='';return}if(file.size>45*1024*1024){toast('Video tối đa 45MB.');e.target.value='';return}bannerDraftItems=[];bannerDraftVideo=file;$('sHeroImages').value='';$('sHeroMediaMode').value='video';renderBannerEditorPreview();$('sHeroImageStatus').textContent='Đã chọn video mới. Video sẽ thay cho trình chiếu ảnh sau khi lưu.';});$('addNew').onclick=addNew;$('saveProduct').onclick=saveProduct;$('cancelEdit').onclick=clearEditor;$('adminSearch').addEventListener('input',renderAdmin);$('exportJson').onclick=exportJson;$('exportCsv').onclick=exportCsv;$('downloadPriceTemplate').onclick=downloadPriceTemplate;$('signOutBtn').onclick=signOut;$('copyQuoteLink').onclick=copyQuoteLink;$('printQuote').onclick=printQuote;$('grantAdminBtn').onclick=grantAdminAccess;$('refreshAdminAccess').onclick=loadAdminAccess;$('renameCategoryBtn').onclick=renameCategory;$('bulkImagesInput').addEventListener('change',async e=>{const files=[...e.target.files];if(files.length)try{await bulkUploadProductImages(files)}catch(err){toast('Tải ảnh hàng loạt thất bại: '+err.message)}finally{e.target.value=''}});document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));document.querySelectorAll('.modalback').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));init();
 </script></body></html>
