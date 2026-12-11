@@ -665,10 +665,10 @@ function applySiteSettings(v){
   $('contactFacebook').href=x.contact_facebook||'#';$('contactMaps').href=x.contact_maps||'#';
   $('contactAddress').textContent=x.contact_address||'';
   $('contactMapFrame').src='https://www.google.com/maps?q='+encodeURIComponent(x.contact_address||'DANA SHOP SAIGON, Ho Chi Minh City')+'&output=embed';
-  $('contactHoursBadgeWeekday').textContent=(String(x.contact_hours_weekday||'').match(/\d{1,2}:\d{2}/)||['08:00'])[0];
-  const weekdayTimes=String(x.contact_hours_weekday||'').match(/\d{1,2}:\d{2}/g)||['08:00','18:00'];
-  $('contactHoursBadgeWeekday').textContent=weekdayTimes[0]||'08:00';
-  $('contactHoursBadgeClose').textContent=weekdayTimes[weekdayTimes.length-1]||'18:00';
+  const weekdayTimes=String(x.contact_hours_weekday||'').match(/\d{1,2}:\d{2}/g)||['08:00','12:00','13:00','18:00'];
+  const displayHour=t=>{const [h,m]=t.split(':');return String(Number(h))+(m==='00'?'h':':'+m)};
+  $('contactHoursBadgeWeekday').textContent=displayHour(weekdayTimes[0]||'08:00')+' – '+displayHour(weekdayTimes[1]||'12:00');
+  $('contactHoursBadgeClose').textContent=displayHour(weekdayTimes[2]||'13:00')+' – '+displayHour(weekdayTimes[3]||'18:00');
   $('contactHoursBadgeNote').textContent='Thứ 2 – Thứ 7';
   $('contactSunday').textContent=x.contact_hours_sunday||'';
   $('contactShopeeLink').href=x.contact_shopee||'#';
