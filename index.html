@@ -674,7 +674,7 @@ function refreshCategories(){const cats=[...new Set(products.map(p=>p.category||
 let activeFeaturedProductIds=null;
 function loadFeaturedCategoryDraft(){
   const saved=Array.isArray(currentSiteSettings?.featured_categories)?currentSiteSettings.featured_categories:[];
-  featuredCategoryDraft=Array.from({length:20},(_,i)=>{const x=saved[i]||{};return {enabled:!!x.enabled,title:String(x.title||x.category||''),categoryFilter:String(x.categoryFilter||''),productIds:Array.isArray(x.productIds)?x.productIds.map(String):(x.productId?[String(x.productId)]:[]),coverProductId:String(x.coverProductId||x.productId||'')}});
+  featuredCategoryDraft=Array.from({length:20},(_,i)=>{const x=saved[i]||{};return {enabled:!!x.enabled,title:String(x.title||x.category||''),categoryFilter:String(x.categoryFilter||''),productIds:Array.isArray(x.productIds)?x.productIds.map(String):(x.productId?[String(x.productId)]:[]),coverProductId:String(x.coverProductId||x.productId||''),coverImageUrl:String(x.coverImageUrl||'')}});
   renderFeaturedCategoryEditor();
 }
 function renderFeaturedCategoryEditor(){
@@ -683,13 +683,15 @@ function renderFeaturedCategoryEditor(){
   box.innerHTML=featuredCategoryDraft.map((slot,i)=>{
     const selected=slot.productIds.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);
     const cover=selected.find(p=>String(p.id)===slot.coverProductId)||selected.find(p=>p.image)||selected[0];
+    const coverUrl=slot.coverImageUrl||cover?.image||'';
     return `<div class="featured-admin-slot" data-featured-slot="${i}">
       <div class="featured-admin-slot-top"><strong>Ô nổi bật ${String(i+1).padStart(2,'0')}</strong><label style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" data-featured-enabled="${i}" ${slot.enabled?'checked':''} style="width:16px;height:16px"> Hiển thị</label></div>
       <label>Tên hiển thị trên website<input type="text" data-featured-title="${i}" value="${esc(slot.title)}" placeholder="Ví dụ: Bột mì, Whipping, Kem topping"></label>
       <label>Lọc theo nhóm hàng (không bắt buộc)<select data-featured-filter="${i}"><option value="">Tất cả nhóm hàng</option>${cats.map(c=>`<option value="${esc(c)}" ${slot.categoryFilter===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
       <label>Tìm sản phẩm để thêm vào nhóm<input type="search" data-featured-search="${i}" placeholder="Nhập tên sản phẩm..." autocomplete="off"></label>
       <div class="featured-product-results" data-featured-results="${i}"></div>
-      <div class="featured-admin-preview" data-featured-preview="${i}">${cover?.image?`<img src="${esc(cover.image)}" alt="">`:''}<span>${selected.length} sản phẩm đã chọn ${cover?'· Ảnh: '+esc(cover.name):'· Chưa chọn ảnh đại diện'}</span></div>
+      <div class="featured-admin-preview" data-featured-preview="${i}">${coverUrl?`<img src="${esc(coverUrl)}" alt="">`:''}<span>${selected.length} sản phẩm đã chọn · ${slot.coverImageUrl?'Ảnh tải lên riêng':(cover?'Ảnh: '+esc(cover.name):'Chưa chọn ảnh đại diện')}</span></div>
+      <div style="display:flex;gap:8px;align-items:center;margin:9px 0;padding:9px;background:#f5f8f4;border:1px dashed #a9bda9;border-radius:8px"><input type="file" accept="image/jpeg,image/png,image/webp" data-featured-cover-upload="${i}" style="display:none"><button type="button" class="action light" data-featured-pick-cover="${i}" style="padding:8px 12px;background:#e7f0e6;border:1px solid #9ab49b;color:#245434;border-radius:7px;font-weight:700">📷 Tải / thay ảnh đại diện</button><small style="color:#647568">JPG, PNG, WEBP · tối đa 5MB</small></div>
       <div class="featured-selected-list" data-featured-selected="${i}">${selected.map(p=>`<span>${esc(p.name)} <button type="button" data-featured-remove="${i}" data-product-id="${esc(p.id)}" aria-label="Bỏ sản phẩm">×</button> ${String(p.id)===String(slot.coverProductId)?'<b>Ảnh đại diện hiện tại</b>':''}<button type="button" class="action light" data-featured-cover="${i}" data-product-id="${esc(p.id)}" style="font-size:9px;padding:5px 7px;border:1px solid #b9cdbb;border-radius:5px;background:#edf5ed;color:#315b3d;font-weight:700">Cập nhật ảnh đại diện</button></span>`).join('')}</div>
     </div>`;
   }).join('');
@@ -708,7 +710,7 @@ function renderFeaturedCategories(){
     const items=slot.productIds.map(id=>products.find(p=>String(p.id)===String(id))).filter(Boolean);
     if(!items.length)return null;
     const chosen=items.find(p=>String(p.id)===String(slot.coverProductId))||items.find(p=>p.image)||items[0];
-    return {title:slot.title,count:items.length,image:chosen?.image||'',ids:items.map(p=>String(p.id))};
+    return {title:slot.title,count:items.length,image:slot.coverImageUrl||chosen?.image||'',ids:items.map(p=>String(p.id))};
   }).filter(Boolean);
   section.hidden=!valid.length;
   grid.innerHTML=valid.map((x,i)=>`<button type="button" class="featured-tile" data-featured-index="${i}" aria-label="Xem ${esc(x.title)}, ${x.count} mặt hàng"><span class="featured-image">${x.image?`<img src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy">`:'<span style="font-family:Playfair Display;font-size:25px;color:#9b806a">D</span>'}</span><span class="featured-name">${esc(x.title)}</span><span class="featured-count">${x.count.toLocaleString('vi-VN')} mặt hàng</span></button>`).join('');
@@ -717,7 +719,7 @@ function renderFeaturedCategories(){
 async function saveFeaturedCategories(){
   const btn=$('saveFeaturedCategories');btn.disabled=true;btn.textContent='Đang lưu...';
   try{
-    const clean=featuredCategoryDraft.map(s=>({enabled:!!s.enabled,title:s.title||'',categoryFilter:s.categoryFilter||'',productIds:[...new Set(s.productIds||[])],coverProductId:s.coverProductId||''}));
+    const clean=featuredCategoryDraft.map(s=>({enabled:!!s.enabled,title:s.title||'',categoryFilter:s.categoryFilter||'',productIds:[...new Set(s.productIds||[])],coverProductId:s.coverProductId||'',coverImageUrl:s.coverImageUrl||''}));
     const {data,error}=await db.from('site_settings').update({featured_categories:clean,updated_at:new Date().toISOString()}).eq('id','home').select().single();
     if(error)throw error;currentSiteSettings=data;renderFeaturedCategories();toast('Đã lưu 20 ô danh mục nổi bật. Số lượng và ảnh đại diện đã được cập nhật.');
   }catch(e){console.error(e);toast('Không lưu được danh mục nổi bật: '+(e.message||'Lỗi kết nối'))}
@@ -883,9 +885,12 @@ $('featuredAdminGrid').addEventListener('change',e=>{
   const add=e.target.closest('[data-featured-add]');if(add){const i=Number(add.dataset.featuredAdd),id=String(add.dataset.productId),slot=featuredCategoryDraft[i];const query=$('featuredAdminGrid').querySelector(`[data-featured-search="${i}"]`)?.value||'';if(add.checked){if(!slot.productIds.includes(id))slot.productIds.push(id);if(!slot.coverProductId)slot.coverProductId=id}else slot.productIds=slot.productIds.filter(x=>x!==id);renderFeaturedCategoryEditor();const restored=$('featuredAdminGrid').querySelector(`[data-featured-search="${i}"]`);if(restored){restored.value=query;showFeaturedProductMatches(i,query)}}
 });
 $('featuredAdminGrid').addEventListener('input',e=>{const search=e.target.closest('[data-featured-search]');if(search)showFeaturedProductMatches(Number(search.dataset.featuredSearch),search.value);const title=e.target.closest('[data-featured-title]');if(title)featuredCategoryDraft[Number(title.dataset.featuredTitle)].title=title.value.trim()});
+
+$('featuredAdminGrid').addEventListener('change',async e=>{const input=e.target.closest('[data-featured-cover-upload]');if(!input||!input.files?.[0])return;const i=Number(input.dataset.featuredCoverUpload),file=input.files[0];input.value='';if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('Chỉ nhận ảnh JPG, PNG hoặc WEBP.');return}if(file.size>5*1024*1024){toast('Ảnh tối đa 5MB.');return}const slot=featuredCategoryDraft[i];try{const btn=$('featuredAdminGrid').querySelector('[data-featured-pick-cover="'+i+'"]');if(btn){btn.disabled=true;btn.textContent='Đang tải ảnh...'}const ext=file.name.split('.').pop().toLowerCase(),path='featured-categories/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const {error}=await db.storage.from('dana-products').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(error)throw error;const {data}=db.storage.from('dana-products').getPublicUrl(path);slot.coverImageUrl=data.publicUrl;renderFeaturedCategoryEditor();toast('Đã tải ảnh đại diện. Nhấn Lưu 20 danh mục nổi bật để cập nhật website.')}catch(err){console.error(err);toast('Tải ảnh thất bại: '+(err.message||'Lỗi kết nối'))}});
 $('featuredAdminGrid').addEventListener('click',e=>{
   const remove=e.target.closest('[data-featured-remove]');if(remove){const i=Number(remove.dataset.featuredRemove),id=String(remove.dataset.productId),slot=featuredCategoryDraft[i];slot.productIds=slot.productIds.filter(x=>x!==id);if(slot.coverProductId===id)slot.coverProductId=slot.productIds[0]||'';renderFeaturedCategoryEditor();return}
   const cover=e.target.closest('[data-featured-cover]');if(cover){const i=Number(cover.dataset.featuredCover);featuredCategoryDraft[i].coverProductId=String(cover.dataset.productId);renderFeaturedCategoryEditor();return}
+  const pick=e.target.closest('[data-featured-pick-cover]');if(pick){const i=Number(pick.dataset.featuredPickCover);$('featuredAdminGrid').querySelector('[data-featured-cover-upload="'+i+'"]').click();return}
   const tile=e.target.closest('[data-featured-index]');if(tile){activeFeaturedProductIds=new Set((tile.dataset.productIds||'').split(',').filter(Boolean));$('category').value='';$('search').value='';page=1;render();$('catalog').scrollIntoView({behavior:'smooth'})}
 });
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));document.querySelectorAll('.modalback').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));init();
