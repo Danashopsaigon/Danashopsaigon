@@ -477,7 +477,7 @@ function clearBulkImagePlan(){
   $('bulkImagesInput').value='';
 }
 function normalizeImageMatchKey(value){
-  return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ');
+  return String(value||'').normalize('NFD').split('').filter(ch=>{const code=ch.charCodeAt(0);return code<768||code>879}).join('').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean).join(' ');
 }
 function prepareBulkImagePlan(files){
   if(!adminUser)throw new Error('Vui lòng đăng nhập quản trị.');
