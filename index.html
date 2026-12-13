@@ -332,6 +332,38 @@
 .product .pname:hover{color:var(--green);text-decoration:underline;text-underline-offset:3px}
 
 
+/* DANA desktop product cards: show the entire original product photo */
+@media(min-width:601px){
+  .product{display:flex;flex-direction:column;min-width:0;align-self:stretch}
+  .product .photo{
+    width:100%!important;
+    height:auto!important;
+    aspect-ratio:1/1!important;
+    min-height:0!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    overflow:hidden!important;
+    background:#fff!important;
+    position:relative!important;
+  }
+  .product .photo img{
+    display:block!important;
+    position:static!important;
+    inset:auto!important;
+    width:100%!important;
+    height:100%!important;
+    max-width:100%!important;
+    max-height:100%!important;
+    object-fit:contain!important;
+    object-position:center center!important;
+    padding:10px!important;
+    margin:0!important;
+    background:#fff!important;
+  }
+  .product .pbody{display:flex;flex:1;flex-direction:column;min-width:0}
+}
+
 /* DANA product cards: mobile full-image Shopee-style layout */
 .categorytag{display:none!important}
 .product .pname{min-height:0;height:auto;margin:0 0 5px;line-height:1.4}
