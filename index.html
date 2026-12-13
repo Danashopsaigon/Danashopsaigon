@@ -903,7 +903,9 @@ document.querySelectorAll('[data-palette]').forEach(b=>b.addEventListener('click
 async function init(){
   try{await loadSiteSettings()}catch(e){console.warn(e)}
   try{await loadProducts();syncFeaturedPageFromUrl()}catch(e){console.error(e);$('count').textContent='Không thể tải danh mục. Vui lòng tải lại trang.';toast('Lỗi kết nối dữ liệu: '+(e.message||'Không xác định'))}
-  try{const {data:{session}}=await db.auth.getSession();if(session)await activateAdmin(session.user)}catch(e){console.warn('Auth session check:',e.message)}
+  // Không tự kiểm tra admin_profiles khi khách chỉ mở trang công khai.
+  // Chỉ xác minh quyền quản trị khi người dùng chủ động mở mục Quản trị.
+
   db.auth.onAuthStateChange((_event,session)=>{if(!session){adminUser=null;adminRole='';$('adminAccessPanel').style.display='none';$('adminPane').classList.add('hidden');$('loginPane').classList.remove('hidden');if(products.length){render();if(activeFeaturedSlot)renderFeaturedPage()}}});
 }
 function refreshCategories(){const cats=[...new Set(products.map(p=>p.category||'Khác'))].sort((a,b)=>a.localeCompare(b,'vi'));const selected=$('category').value;$('category').innerHTML='<option value="">Tất cả danh mục</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');$('category').value=cats.includes(selected)?selected:'';$('categoryList').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');const rename=$('categoryRenameFrom');if(rename){const prior=rename.value;rename.innerHTML=cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');rename.value=cats.includes(prior)?prior:(cats[0]||'')}}
