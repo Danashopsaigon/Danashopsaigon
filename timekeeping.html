@@ -325,9 +325,12 @@ function renderPayroll(){
   const attendanceBonus=isPartTime?0:(Object.prototype.hasOwnProperty.call(monthBonusOverrides,p.employee_no)?Number(monthBonusOverrides[p.employee_no]):suggestedBonus);
   const total=wage+overtimePay+mealPay+attendanceBonus;sum+=total;
   const money=n=>Math.round(n).toLocaleString('vi-VN')+' đ',duration=m=>Math.floor(m/60)+' giờ '+String(m%60).padStart(2,'0')+' phút';
+  let lateToOffset=lateMinutes;
   const detailRows=daily.map(({r,c,meal,late})=>{
-   const rh=c.regular/60,oh=c.overtime/60,lateH=late/60,lateOffset=isPartTime?0:Math.min(oh,lateH),netOt=isPartTime?oh:Math.max(0,oh-lateH);
-   const dayWage=isPartTime?(rh+oh)*hourlyEquivalent:(rh+lateOffset)*hourlyEquivalent,dayOt=isPartTime?0:netOt*hourlyEquivalent*Number(p.overtime_multiplier||1.5),dayMeal=meal?30000:0;
+   const rh=c.regular/60,oh=c.overtime/60,lateH=late/60;
+   const deducted=isPartTime?0:Math.min(oh,lateToOffset/60);lateToOffset=Math.max(0,lateToOffset-deducted*60);
+   const netOt=isPartTime?oh:Math.max(0,oh-deducted);
+   const dayWage=isPartTime?(rh+oh)*hourlyEquivalent:rh*hourlyEquivalent,dayOt=isPartTime?0:netOt*hourlyEquivalent*Number(p.overtime_multiplier||1.5),dayMeal=meal?30000:0;
    const breaksForDay=breakMap.get(r.work_date+'_'+p.employee_no)||[],breakText=breaksForDay.map(x=>(x.start_time||'').slice(0,5)+'–'+(x.end_time||'').slice(0,5)).filter(x=>x!=='–').join(', ');
    return '<tr><td>'+esc(r.work_date)+'</td><td>'+esc((r.check_in||'').slice(0,5)||'—')+'</td><td>'+esc((r.check_out||'').slice(0,5)||'Chưa chấm ra')+'</td><td style="text-align:right">'+(isPartTime?'—':duration(late))+'</td><td style="text-align:right">'+rh.toFixed(2)+'</td><td style="text-align:right">'+oh.toFixed(2)+'</td><td style="text-align:right">'+netOt.toFixed(2)+'</td><td>'+(breakText?esc(breakText):'—')+'</td><td style="text-align:right">'+money(dayWage)+'</td><td style="text-align:right">'+money(dayOt)+'</td><td style="text-align:right">'+money(dayMeal)+'</td><td style="text-align:right;font-weight:700">'+money(dayWage+dayOt+dayMeal)+'</td></tr>';
   }).join('');
