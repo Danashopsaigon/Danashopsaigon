@@ -143,6 +143,9 @@ async function loadMonthlySummary(){
  if(att.error)throw att.error;if(br.error)throw br.error;
  monthRecords=att.data||[];monthBreaks=br.data||[];
  renderMonthlySummary();
+ // Tự động tính lại bảng lương ngay sau khi dữ liệu chấm công trong tháng thay đổi.
+ // Áp dụng cả khi nhân viên chấm ra, chủ cửa hàng sửa giờ hoặc cập nhật thời gian nghỉ.
+ if($('payrollTable'))renderPayroll();
 }
 function renderMonthlySummary(){
  const month=$('summaryMonth').value||today().slice(0,7),byKey=new Map();
