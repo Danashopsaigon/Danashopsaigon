@@ -112,6 +112,15 @@ button.secondary{background:#edf2eb;color:#30463b}button:disabled{opacity:.55;cu
  #payrollTable tbody tr:not(.payroll-detail-row)>td:nth-child(10){grid-column:1}
 }
 
+
+/* Đảm bảo nút Xem chi tiết / Thu gọn điều khiển được cả trên điện thoại */
+#payrollTable .payroll-detail-row[hidden]{display:none!important}
+#payrollTable .payroll-detail-toggle{white-space:nowrap;cursor:pointer}
+@media(max-width:600px){
+ #payrollTable .payroll-detail-row:not([hidden]){display:block!important}
+ #payrollTable .payroll-detail-row:not([hidden])>td{display:block!important}
+}
+
 </style></head><body>
 <header><strong>DANA TIMEKEEPING</strong><a href="./">← Quay lại DANA SHOP</a></header>
 <main>
