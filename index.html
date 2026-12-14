@@ -906,7 +906,7 @@ async function init(){
   // Không tự kiểm tra admin_profiles khi khách chỉ mở trang công khai.
   // Chỉ xác minh quyền quản trị khi người dùng chủ động mở mục Quản trị.
 
-  db.auth.onAuthStateChange((_event,session)=>{if(!session){adminUser=null;adminRole='';$('adminAccessPanel').style.display='none';$('adminPane').classList.add('hidden');$('loginPane').classList.remove('hidden');if(products.length){render();if(activeFeaturedSlot)renderFeaturedPage()}}});
+  db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){adminUser=null;adminRole='';$('attendanceOpen').style.display='none';$('adminAccessPanel').style.display='none';$('adminPane').classList.add('hidden');$('loginPane').classList.remove('hidden');if(products.length){render();if(activeFeaturedSlot)renderFeaturedPage()}}});
 }
 function refreshCategories(){const cats=[...new Set(products.map(p=>p.category||'Khác'))].sort((a,b)=>a.localeCompare(b,'vi'));const selected=$('category').value;$('category').innerHTML='<option value="">Tất cả danh mục</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');$('category').value=cats.includes(selected)?selected:'';$('categoryList').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');const rename=$('categoryRenameFrom');if(rename){const prior=rename.value;rename.innerHTML=cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');rename.value=cats.includes(prior)?prior:(cats[0]||'')}}
 
@@ -989,8 +989,49 @@ async function saveQuickEdit(){if(!adminUser||adminRole!=='owner'){toast('Phiên
 function showDetail(id){const p=products.find(x=>x.id===id);if(!p)return;const imgs=p.images?.length?p.images:(p.image?[p.image]:[]);$('detailContent').innerHTML=`<div class="detailview"><div class="detail-gallery"><div class="detailphoto">${imgs.length?`<img id="detailMainImage" src="${esc(imgs[0])}" alt="${esc(p.name)}">`:'<div class="placeholder">D</div>'}</div>${imgs.length>1?`<div class="detail-thumbs">${imgs.map((u,i)=>`<button type="button" class="${i===0?'active':''}" onclick="setDetailImage('${esc(u)}',this)"><img src="${esc(u)}" alt="Ảnh ${i+1}"></button>`).join('')}</div>`:''}</div><div class="detail-info"><div class="eyebrow">${esc(p.category)}</div><h2>${esc(p.name)}</h2><div class="detail-unit">Đơn vị tính: <b>${esc(p.unit||'—')}</b></div><section class="detail-prices"><h4>Thông tin giá</h4><div><span>Giá lẻ</span><b>${money(p.price)}</b></div><div><span>Giá sỉ</span><b>${money(p.priceSi)}</b></div><div><span>Giá buôn</span><b>${money(p.priceBuon)}</b></div><div><span>Giá đại lý</span><b>${money(p.priceDaiLi)}</b></div></section><section class="detail-description"><h4>Mô tả sản phẩm</h4><p>${p.description?esc(p.description).replace(/\n/g,'<br>'):'DANA SHOP SAIGON đang cập nhật thông tin chi tiết cho sản phẩm này.'}</p></section><p class="detail-contact-note">Vui lòng liên hệ DANA SHOP SAIGON để xác nhận giá và tình trạng hàng.</p></div></div>`;$('detailModal').classList.add('show')}
 function setDetailImage(url,button){const img=$('detailMainImage');if(img)img.src=url;document.querySelectorAll('.detail-thumbs button').forEach(b=>b.classList.remove('active'));button?.classList.add('active')}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3000)}
-async function openAdmin(){ $('adminModal').classList.add('show');$('loginError').textContent='';const {data:{session}}=await db.auth.getSession();if(session)await activateAdmin(session.user)}
-async function activateAdmin(user){const {data:profile,error}=await db.from('admin_profiles').select('role,display_name').eq('user_id',user.id).maybeSingle();if(error||!profile){await db.auth.signOut();adminUser=null;adminRole='';$('attendanceOpen').style.display='none';$('adminPane').classList.add('hidden');$('loginPane').classList.remove('hidden');$('loginError').textContent='Tài khoản chưa được cấp quyền quản trị DANA SHOP. Hãy liên hệ chủ dự án để cấp vai trò.';return false}adminUser=user;adminRole=profile.role||'admin';$('attendanceOpen').style.display=adminRole==='owner'?'inline-flex':'none';await loadProducts();$('adminAccessPanel').style.display=adminRole==='owner'?'':'none';$('loginPane').classList.add('hidden');$('adminPane').classList.remove('hidden');fillSiteSettingsForm();renderAdmin();if(adminRole==='owner')loadAdminAccess();return true}
+async function openAdmin(){
+ $('adminModal').classList.add('show');
+ $('loginError').textContent='';
+ $('loginPane').classList.remove('hidden');
+ $('adminPane').classList.add('hidden');
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(data?.session?.user){await activateAdmin(data.session.user);return}
+  adminUser=null;adminRole='';
+  $('attendanceOpen').style.display='none';
+ }catch(e){
+  console.error('Khôi phục phiên quản trị:',e);
+  $('loginError').textContent='Chưa kiểm tra được phiên đăng nhập do kết nối. Hãy bấm QUẢN TRỊ lại để thử, không cần đăng nhập lại nếu phiên vẫn còn.';
+ }
+}
+async function activateAdmin(user){
+ if(!user?.id)return false;
+ const {data:profile,error}=await db.from('admin_profiles').select('role,display_name').eq('user_id',user.id).maybeSingle();
+ if(error){
+  console.error('Kiểm tra quyền quản trị:',error);
+  $('loginError').textContent='Phiên đăng nhập vẫn được giữ. Chưa kiểm tra được quyền quản trị do kết nối; hãy đóng rồi mở lại mục QUẢN TRỊ để thử lại.';
+  return false;
+ }
+ if(!profile){
+  await db.auth.signOut();adminUser=null;adminRole='';
+  $('attendanceOpen').style.display='none';
+  $('adminPane').classList.add('hidden');$('loginPane').classList.remove('hidden');
+  $('loginError').textContent='Tài khoản chưa được cấp quyền quản trị DANA SHOP. Hãy liên hệ chủ dự án để cấp vai trò.';
+  return false;
+ }
+ try{await loadProducts()}catch(e){
+  console.error('Tải dữ liệu quản trị:',e);
+  $('loginError').textContent='Đã nhận diện tài khoản nhưng chưa tải được dữ liệu quản trị: '+(e.message||'Lỗi kết nối')+'. Phiên đăng nhập vẫn được giữ, hãy mở lại mục QUẢN TRỊ để thử.';
+  return false;
+ }
+ adminUser=user;adminRole=profile.role||'admin';
+ $('attendanceOpen').style.display=adminRole==='owner'?'inline-flex':'none';
+ $('adminAccessPanel').style.display=adminRole==='owner'?'':'none';
+ $('loginPane').classList.add('hidden');$('adminPane').classList.remove('hidden');
+ fillSiteSettingsForm();renderAdmin();if(adminRole==='owner')loadAdminAccess();
+ return true;
+}
 async function login(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password){$('loginError').textContent='Vui lòng nhập email và mật khẩu.';return} $('loginBtn').disabled=true;$('loginBtn').textContent='Đang đăng nhập...';try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;const ok=await activateAdmin(data.user);if(ok){$('adminPassword').value='';toast('Đăng nhập quản trị thành công')}}catch(e){$('loginError').textContent=e.message||'Không đăng nhập được.'}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Đăng nhập'}}
 async function signOut(){await db.auth.signOut();adminUser=null;adminRole='';$('adminPane').classList.add('hidden');$('loginPane').classList.remove('hidden');$('adminPassword').value='';$('loginError').textContent='';try{await loadProducts()}catch(e){console.error(e)}toast('Đã đăng xuất')}
 async function renameCategory(){const from=$('categoryRenameFrom').value,to=$('categoryRenameTo').value.trim();if(!from||!to){toast('Chọn danh mục cũ và nhập tên mới.');return}if(from===to){toast('Tên danh mục không thay đổi.');return}const count=products.filter(p=>p.category===from).length;if(!confirm(`Đổi tên danh mục “${from}” thành “${to}” cho ${count} sản phẩm?`))return;const {error}=await db.from('products').update({category:to}).eq('category',from);if(error){toast('Không đổi được danh mục: '+error.message);return}products=products.map(p=>p.category===from?{...p,category:to}:p);$('categoryRenameTo').value='';refreshCategories();render();renderAdmin();toast('Đã đổi tên danh mục và cập nhật sản phẩm.')}
