@@ -71,13 +71,21 @@ button.secondary{background:#edf2eb;color:#30463b}button:disabled{opacity:.55;cu
    <div id="monthlyChartLegend" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:12px"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#397a60;margin-right:5px"></i>Giờ thường</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#d69a45;margin-right:5px"></i>Giờ tăng ca</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#6687b8;margin-right:5px"></i>Ngày công</span></div>
    <div id="monthlyChartsBody" style="display:grid;gap:12px"><div class="status">Đang tổng hợp biểu đồ...</div></div>
   </section>
-</section><section class="tab-panel" data-panel="settings"> <section class="panel"><h3 style="margin-top:0">Hồ sơ nhân viên & thiết lập lương</h3><p class="note">Nhập mức lương thực tế của từng người. Phần lương dưới đây là bảng tạm tính theo cấu hình, cần chủ cửa hàng kiểm tra trước khi trả lương.</p><div id="nameGrid" class="name-grid"></div><div style="margin-top:13px"><button id="saveNames" type="button">Lưu hồ sơ và mức lương</button></div></section>
+</section><section class="tab-panel" data-panel="settings"> <section class="panel"><h3 style="margin-top:0">Mật khẩu riêng bảng chấm công</h3><p class="note">Đổi mật khẩu dùng để mở bảng chấm công. Mật khẩu được lưu dưới dạng mã băm trong cơ sở dữ liệu, không lưu dạng văn bản.</p><div class="toolbar"><label>Mật khẩu hiện tại<input id="changeAttendanceCurrent" type="password" autocomplete="current-password"></label><label>Mật khẩu mới (ít nhất 8 ký tự)<input id="changeAttendanceNew" type="password" minlength="8" autocomplete="new-password"></label><label>Nhập lại mật khẩu mới<input id="changeAttendanceConfirm" type="password" minlength="8" autocomplete="new-password"></label><button id="changeAttendancePassword" type="button">Đổi mật khẩu</button></div><p id="changeAttendanceStatus" class="note"></p></section>
+ <section class="panel"><h3 style="margin-top:0">Hồ sơ nhân viên & thiết lập lương</h3><p class="note">Nhập mức lương thực tế của từng người. Phần lương dưới đây là bảng tạm tính theo cấu hình, cần chủ cửa hàng kiểm tra trước khi trả lương.</p><div id="nameGrid" class="name-grid"></div><div style="margin-top:13px"><button id="saveNames" type="button">Lưu hồ sơ và mức lương</button></div></section>
  <section class="panel" id="leavePanel"><h3 style="margin-top:0">Đơn xin nghỉ & duyệt nghỉ</h3><div class="toolbar"><label>Nhân viên<select id="leaveEmployee"></select></label><label>Loại nghỉ<select id="leaveType"><option value="annual">Phép năm</option><option value="unpaid">Nghỉ không lương</option><option value="sick">Nghỉ ốm</option><option value="personal">Việc riêng</option></select></label><label>Từ ngày<input type="date" id="leaveFrom"></label><label>Đến ngày<input type="date" id="leaveTo"></label><label>Từ giờ (nếu nghỉ một phần)<input type="time" id="leaveStartTime"></label><label>Đến giờ<input type="time" id="leaveEndTime"></label><label>Lý do<input type="text" id="leaveReason" placeholder="Lý do xin nghỉ"></label><button id="leaveSubmit" type="button">Tạo đơn nghỉ</button></div><div id="leaveList" style="margin-top:12px"></div></section>
  <section class="panel"><h3 style="margin-top:0">Ngày lễ / ngày nghỉ đặc biệt</h3><div class="toolbar"><label>Ngày<input type="date" id="holidayDate"></label><label>Tên ngày lễ<input type="text" id="holidayTitle" placeholder="Ví dụ: Tết Nguyên đán"></label><label style="display:flex;align-items:center;gap:7px"><input type="checkbox" id="holidayPaid" checked> Có lương</label><button id="holidayAdd" type="button">Thêm ngày lễ</button></div><div id="holidayList" style="margin-top:10px"></div><p class="note">Ngày lễ chỉ được lưu làm lịch tham chiếu ở phiên bản này; cách tính lương ngày lễ cần cấu hình riêng trước khi áp dụng.</p></section>
  <section class="panel"><h3 style="margin-top:0">Lịch sử chỉnh sửa</h3><div id="auditList" class="note">Đang tải lịch sử...</div></section>
 </section> <div id="pageStatus" class="status">Đang xác minh quyền truy cập...</div>
 
-</main><div id="toast"></div>
+</main><div id="attendancePasswordGate" style="display:none;position:fixed;inset:0;z-index:9999;background:#10201dcc;align-items:center;justify-content:center;padding:18px">
+ <form id="attendanceGateForm" style="background:#fff;width:min(420px,100%);padding:22px;border-radius:14px;box-shadow:0 20px 60px #0004;display:grid;gap:12px">
+  <h3 id="attendanceGateTitle" style="margin:0">Xác thực chấm công</h3><p id="attendanceGateText" class="note" style="margin:0">Nhập mật khẩu riêng để mở bảng chấm công.</p>
+  <label id="attendanceGatePasswordLabel">Mật khẩu<input id="attendanceGatePassword" type="password" autocomplete="current-password" required minlength="8" style="width:100%"></label>
+  <label id="attendanceGateConfirmLabel" style="display:none">Nhập lại mật khẩu<input id="attendanceGateConfirm" type="password" autocomplete="new-password" style="width:100%"></label>
+  <p id="attendanceGateError" style="color:#a33;margin:0"></p><button id="attendanceGateSubmit" type="submit">Xác nhận</button>
+ </form>
+</div><div id="toast"></div>
 <script>
 const SUPABASE_URL='https://toyidqenzamlrebiesvi.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable__NCtRe3xJWf_KJz8AfZbzg_ZX2QqMw0';
@@ -90,6 +98,49 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function calc(r,date,dayBreaks=[]){if(!r?.check_in||!r?.check_out)return {regular:0,overtime:0,total:0};const [ih,im]=r.check_in.slice(0,5).split(':').map(Number),[oh,om]=r.check_out.slice(0,5).split(':').map(Number);let start=ih*60+im,end=oh*60+om;if(end<start)end+=1440;const intervals=dayBreaks.filter(b=>b.start_time&&b.end_time).map(b=>{const a=b.start_time.slice(0,5).split(':').map(Number),z=b.end_time.slice(0,5).split(':').map(Number);let x=a[0]*60+a[1],y=z[0]*60+z[1];if(y<x)y+=1440;return [x,y]});const overlap=(a,b,x,y)=>Math.max(0,Math.min(b,y)-Math.max(a,x));const sunday=new Date(date+'T12:00:00').getDay()===0;if(sunday){let net=Math.max(0,end-start-overlap(start,end,720,780));for(const [a,b] of intervals)net-=Math.max(0,overlap(start,end,a,b)-overlap(Math.max(start,720),Math.min(end,780),a,b));net=Math.max(0,net);return {regular:0,overtime:net,total:net}}const workStart=480,workEnd=1080;let regular=Math.max(0,Math.min(end,workEnd)-Math.max(start,workStart));const lunch=Math.max(0,Math.min(end,780)-Math.max(start,720));regular=Math.max(0,regular-lunch);let overtime=Math.max(0,end-Math.max(start,workEnd));for(const [a,b] of intervals){regular-=Math.max(0,overlap(Math.max(start,workStart),Math.min(end,workEnd),a,b)-overlap(Math.max(start,720),Math.min(end,780),a,b));overtime-=overlap(Math.max(start,workEnd),end,a,b)}regular=Math.max(0,regular);overtime=Math.max(0,overtime);return {regular,overtime,total:regular+overtime}}
 const hours=m=>(m/60).toFixed(2)+' giờ';
 function status(r){if(r?.check_out)return ['Hoàn tất','done'];if(r?.check_in){return r.check_in.slice(0,5)>'08:00'?['Đi trễ','late']:['Đang làm','']}return ['Chưa chấm','']}
+let attendanceGateResolve=null,attendanceGateMode='verify';
+function closeAttendanceGate(result){$('attendancePasswordGate').style.display='none';const done=attendanceGateResolve;attendanceGateResolve=null;if(done)done(result)}
+async function requestAttendanceGate(){
+ const {data:isSet,error}=await db.rpc('attendance_password_is_set');
+ if(error){$('pageStatus').textContent='Không kiểm tra được mật khẩu bảo vệ: '+error.message;return false}
+ attendanceGateMode=isSet?'verify':'setup';
+ $('attendanceGateTitle').textContent=isSet?'Nhập mật khẩu chấm công':'Thiết lập mật khẩu chấm công';
+ $('attendanceGateText').textContent=isSet?'Nhập mật khẩu riêng để tiếp tục vào bảng chấm công.':'Đây là lần đầu thiết lập. Hãy tạo mật khẩu riêng tối thiểu 8 ký tự.';
+ $('attendanceGatePasswordLabel').firstChild.textContent=isSet?'Mật khẩu':'Tạo mật khẩu';
+ $('attendanceGatePassword').value='';$('attendanceGateConfirm').value='';
+ $('attendanceGateConfirmLabel').style.display=isSet?'none':'grid';
+ $('attendanceGatePassword').autocomplete=isSet?'current-password':'new-password';
+ $('attendanceGateSubmit').textContent=isSet?'Mở bảng chấm công':'Lưu mật khẩu và mở';
+ $('attendanceGateError').textContent='';$('attendancePasswordGate').style.display='flex';
+ $('attendanceGatePassword').focus();
+ return await new Promise(resolve=>{attendanceGateResolve=resolve});
+}
+$('attendanceGateForm').addEventListener('submit',async e=>{
+ e.preventDefault();const password=$('attendanceGatePassword').value;
+ $('attendanceGateError').textContent='';
+ try{
+  if(attendanceGateMode==='setup'){
+   if(password.length<8)throw new Error('Mật khẩu phải có ít nhất 8 ký tự.');
+   if(password!==$('attendanceGateConfirm').value)throw new Error('Mật khẩu nhập lại chưa khớp.');
+   const {error}=await db.rpc('set_attendance_password',{input_password:password,current_password:null});if(error)throw error;
+   closeAttendanceGate(true);
+  }else{
+   const {data,error}=await db.rpc('verify_attendance_password',{input_password:password});if(error)throw error;
+   if(data!==true)throw new Error('Mật khẩu không chính xác.');
+   closeAttendanceGate(true);
+  }
+ }catch(err){$('attendanceGateError').textContent=err.message||'Không thể xác thực.'}
+});
+$('changeAttendancePassword').addEventListener('click',async()=>{
+ const current=$('changeAttendanceCurrent').value,newPass=$('changeAttendanceNew').value,confirm=$('changeAttendanceConfirm').value;
+ $('changeAttendanceStatus').textContent='';
+ if(newPass.length<8){$('changeAttendanceStatus').textContent='Mật khẩu mới phải có ít nhất 8 ký tự.';return}
+ if(newPass!==confirm){$('changeAttendanceStatus').textContent='Mật khẩu nhập lại chưa khớp.';return}
+ const {error}=await db.rpc('set_attendance_password',{input_password:newPass,current_password:current||null});
+ if(error){$('changeAttendanceStatus').textContent='Không đổi được mật khẩu: '+error.message;return}
+ $('changeAttendanceCurrent').value='';$('changeAttendanceNew').value='';$('changeAttendanceConfirm').value='';
+ $('changeAttendanceStatus').textContent='Đã đổi mật khẩu bảo vệ bảng chấm công.';
+});
 async function verifyOwner(){
  // Đọc phiên đã lưu trước; lỗi mạng không đồng nghĩa với việc người dùng đã đăng xuất.
  let sessionResult;
@@ -129,6 +180,7 @@ async function verifyOwner(){
   return false;
  }
  if(profile?.role!=='owner'){location.replace('./');return false}
+ if(!await requestAttendanceGate())return false;
  return true;
 }
 async function migrateLegacyLocalData(){const marker='dana-timekeeping-cloud-migrated-v1';if(localStorage.getItem(marker))return;const raw=localStorage.getItem('dana-timekeeping-v1');if(!raw){localStorage.setItem(marker,'1');return}let legacy;try{legacy=JSON.parse(raw)}catch(e){return}try{const names=Object.entries(legacy.names||{}).map(([n,name])=>({employee_no:Number(n),display_name:String(name||'').trim()})).filter(x=>x.employee_no>=1&&x.employee_no<=10&&x.display_name);if(names.length){const {error}=await db.from('attendance_staff').upsert(names,{onConflict:'employee_no'});if(error)throw error}const rows=[];for(const [date,day] of Object.entries(legacy.logs||{})){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))continue;for(const [n,r] of Object.entries(day||{})){const employee=Number(n);if(employee<1||employee>10||!r?.in)continue;rows.push({work_date:date,employee_no:employee,check_in:r.in,check_out:r.out||null})}}if(rows.length){const {error}=await db.from('attendance_records').upsert(rows,{onConflict:'work_date,employee_no'});if(error)throw error}localStorage.setItem(marker,'1');toast('Đã chuyển dữ liệu chấm công cũ trên thiết bị này lên hệ thống.')}catch(e){console.error('Legacy attendance migration:',e);toast('Chưa chuyển được dữ liệu cũ: '+e.message)}}
