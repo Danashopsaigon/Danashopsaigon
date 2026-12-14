@@ -96,7 +96,6 @@ button.secondary{background:#edf2eb;color:#30463b}button:disabled{opacity:.55;cu
  #payrollTable .payroll-month-total{border:1px solid #d8e1da;border-radius:10px;overflow:hidden;margin-top:10px;background:#fff}
  #payrollTable .payroll-month-heading{padding:12px;background:#f1f5f0;font-weight:800;font-size:15px}
  #payrollTable .payroll-detail-toggle{width:100%;max-width:220px}
-@media(max-width:700px){
  #payrollTable .payroll-detail-desktop{display:none!important}
  #payrollTable .payroll-detail-mobile{display:block!important}
  #payrollTable .payroll-day-card{margin:8px 0}
@@ -104,7 +103,6 @@ button.secondary{background:#edf2eb;color:#30463b}button:disabled{opacity:.55;cu
  #payrollTable .payroll-mobile-line{font-size:13px;padding:10px 11px}
  #payrollTable .payroll-mobile-line span{flex:1}
  #payrollTable .payroll-mobile-line strong{max-width:58%}
-}
  .note{font-size:11px;line-height:1.45}
 }
 @media(max-width:380px){
@@ -400,9 +398,10 @@ function renderPayroll(){
    const breaksForDay=breakMap.get(r.work_date+'_'+p.employee_no)||[],breakText=breaksForDay.map(x=>(x.start_time||'').slice(0,5)+'–'+(x.end_time||'').slice(0,5)).filter(x=>x!=='–').join(', ');
    return '<tr><td>'+esc(r.work_date)+'</td><td>'+esc((r.check_in||'').slice(0,5)||'—')+'</td><td>'+esc((r.check_out||'').slice(0,5)||'Chưa chấm ra')+'</td><td style="text-align:right">'+(isPartTime?'—':duration(late))+'</td><td style="text-align:right">'+rh.toFixed(2)+'</td><td style="text-align:right">'+oh.toFixed(2)+'</td><td style="text-align:right">'+netOt.toFixed(2)+'</td><td>'+(breakText?esc(breakText):'—')+'</td><td style="text-align:right">'+money(dayWage)+'</td><td style="text-align:right">'+money(dayOt)+'</td><td style="text-align:right">'+money(dayMeal)+'</td><td style="text-align:right;font-weight:700">'+money(dayWage+dayOt+dayMeal)+'</td></tr>';
   }).join('');
+  let mobileLateToOffset=lateMinutes;
   const mobileDetailRows=daily.map(({r,c,meal,late})=>{
    const rh=c.regular/60,oh=c.overtime/60;
-   const deducted=isPartTime?0:Math.min(oh,lateToOffset/60);lateToOffset=Math.max(0,lateToOffset-deducted*60);
+   const deducted=isPartTime?0:Math.min(oh,mobileLateToOffset/60);mobileLateToOffset=Math.max(0,mobileLateToOffset-deducted*60);
    const netOt=isPartTime?oh:Math.max(0,oh-deducted);
    const dayWage=isPartTime?(rh+oh)*hourlyEquivalent:rh*hourlyEquivalent,dayOt=isPartTime?0:netOt*hourlyEquivalent*Number(p.overtime_multiplier||1.5),dayMeal=meal?30000:0;
    const breaksForDay=breakMap.get(r.work_date+'_'+p.employee_no)||[],breakText=breaksForDay.map(x=>(x.start_time||'').slice(0,5)+'–'+(x.end_time||'').slice(0,5)).filter(x=>x!=='–').join(', ');
