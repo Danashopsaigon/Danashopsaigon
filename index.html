@@ -378,6 +378,24 @@
   .product .unit{margin:0 0 2px!important;font-size:10px!important;line-height:1.35!important}
 }
 
+
+/* DANA catalog density: six products per row on desktop */
+@media(min-width:1100px){
+  .grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}
+  .product .photo{aspect-ratio:1/1!important}
+  .product .pbody{padding:9px!important}
+  .product .pname{font-size:12px!important;line-height:1.35!important;min-height:32px}
+  .product .unit{font-size:10px!important}
+  .product .price{font-size:14px!important;margin:7px 0!important}
+  .product .cardfoot{gap:5px!important;flex-wrap:wrap}
+  .product .cardfoot button,.product .cardfoot span{font-size:9px!important}
+}
+@media(min-width:651px) and (max-width:1099px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+}
+@media(max-width:650px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+}
 </style></head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
