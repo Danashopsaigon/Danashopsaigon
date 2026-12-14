@@ -1,47 +1,74 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173c31"><title>DANA TIMEKEEPING</title>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172b28"><meta name="robots" content="noindex,nofollow">
+<title>DANA TIMEKEEPING · Chấm công</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
-:root{--green:#173c31;--lime:#8cc63e;--bg:#f4f7f3;--line:#dce5dc;--muted:#718078}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#20342c}.wrap{max-width:960px;margin:auto;padding:24px 16px 48px}.top{background:var(--green);color:white;padding:25px;border-radius:18px}.brand{letter-spacing:3px;font-size:12px;color:#c6d7c9}.top h1{margin:8px 0;font-size:28px}.top p{margin:0;color:#d5e0d8}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:18px;box-shadow:0 8px 24px #193a2510}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}.field input,.field select{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:white;color:#20342c}.name-row{display:flex;align-items:center;gap:10px}.name-row b{min-width:48px;color:var(--green)}.name-row input{flex:1;min-width:0;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:15px}.edit-time{width:112px;max-width:100%;padding:9px 7px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--green);background:#fff}.save-time{padding:9px 11px;background:var(--green);color:#fff;font-size:12px;white-space:nowrap}.shift{background:#eef5ed;border:1px solid #d9e8d5;border-radius:14px;padding:18px;margin-top:16px}.shift h2{margin:0 0 14px;font-size:18px}.times{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.time{background:white;border-radius:10px;padding:13px}.time small{display:block;color:var(--muted);margin-bottom:7px}.time strong{font-size:22px;color:var(--green)}.summary{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:13px;color:#53645a}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:10px;padding:13px 18px;font-weight:700;cursor:pointer}.primary{background:var(--green);color:white}.light{background:#edf2ed;color:var(--green)}.status{font-size:13px;color:var(--muted);margin-top:12px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:520px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-weight:600}.tag{background:#eaf4e6;color:#35652d;padding:5px 9px;border-radius:20px;font-size:12px}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}@media(max-width:600px){.grid{grid-template-columns:1fr}.times{grid-template-columns:1fr}.top h1{font-size:24px}.panel{padding:15px}.time strong{font-size:20px}}
-</style></head><body><main class="wrap">
-<header class="top"><div class="brand">DANA SHOP SAIGON · NHÂN SỰ</div><h1>DANA TIMEKEEPING</h1><p>Tra cứu ca làm và ghi nhận giờ chấm công cho 10 nhân viên.</p></header>
-<section class="panel"><h2 style="margin:0 0 16px">Chọn nhân viên</h2><div class="grid">
-<div class="field"><label for="empNo">Nhập số nhân viên (01–10)</label><input id="empNo" type="number" min="1" max="10" placeholder="Ví dụ: 1"></div>
-<div class="field"><label for="empSelect">Hoặc tự chọn nhân viên</label><select id="empSelect"><option value="">-- Chọn nhân viên --</option></select></div>
-<div class="field"><label for="empName">Tên nhân viên</label><input id="empName" placeholder="Nhập tên nhân viên"></div>
-<div class="field"><label for="workDate">Ngày làm việc</label><input id="workDate" type="date"></div>
-</div>
-<div class="shift"><h2 id="shiftTitle">Giờ làm sẽ hiển thị tại đây</h2><div class="times">
-<div class="time"><small>Bắt đầu ca</small><strong>08:00</strong></div><div class="time"><small>Nghỉ trưa</small><strong>12–13h</strong></div><div class="time"><small>Kết thúc ca</small><strong>18:00</strong></div>
-</div><div class="summary"><span>Thời gian có mặt: <b>10 giờ</b></span><span>Nghỉ trưa: <b>1 giờ</b></span><span>Giờ công chuẩn: <b>9 giờ/ngày</b></span></div></div>
-<div class="actions"><button class="primary" id="clockIn">CHẤM CÔNG VÀO</button><button class="light" id="clockOut">CHẤM CÔNG RA</button><button class="light" id="saveName">LƯU TÊN NHÂN VIÊN</button></div><div class="status" id="status">Chọn hoặc nhập số nhân viên để xem giờ làm.</div>
-</section>
-<section class="panel"><h2 style="margin:0 0 8px">Quản lý tên 10 nhân viên</h2><p style="margin:0 0 14px;color:var(--muted);font-size:13px">Bạn có thể đổi tên bất cứ lúc nào. Số thứ tự nhân viên vẫn được giữ nguyên để không ảnh hưởng lịch sử chấm công.</p><div id="employeeNameRows" class="grid"></div><div class="actions"><button class="primary" id="saveAllNames">LƯU TẤT CẢ TÊN</button></div><div class="status" id="nameStatus">Tên nhân viên được lưu trên trình duyệt đang sử dụng.</div></section>
-<section class="panel"><h2 style="margin:0 0 8px">Bảng chấm công</h2><p style="margin:0 0 14px;color:var(--muted);font-size:13px">Bảng luôn hiển thị đủ 10 nhân viên để bạn nhập hoặc sửa giờ. Thứ 2–thứ 7: thời gian sau 18:00 tính tăng ca. Chủ nhật: toàn bộ thời gian làm việc tính tăng ca (tự trừ 1 giờ nghỉ trưa).</p><div class="tablewrap"><table><thead><tr><th>Nhân viên</th><th>Giờ vào</th><th>Giờ ra</th><th>Giờ thường</th><th>Tăng ca</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="logRows"><tr><td colspan="7">Đang tải danh sách nhân viên…</td></tr></tbody></table></div></section>
-<div class="footer">DANA TIMEKEEPING · Ca cố định 08:00–18:00 · Tự trừ 1 giờ nghỉ trưa</div>
-</main>
+:root{--ink:#182a27;--green:#254b40;--paper:#f5f7f3;--line:#e2e9e1;--muted:#758078;--gold:#b88c4c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 'DM Sans',Arial,sans-serif}
+header{background:#172b28;color:white;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header strong{letter-spacing:.12em;font-size:14px}header a{color:#e3eadf;text-decoration:none;font-size:12px}
+main{max-width:1200px;margin:24px auto;padding:0 18px 40px}.intro{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(24px,4vw,34px);margin:0 0 4px;font-weight:800}.sub{color:var(--muted);font-size:13px}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 8px 24px #172b2808}
+.toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.toolbar label,.name-grid label{display:grid;gap:6px;font-size:12px;color:#647168;font-weight:600}
+input,button{font:inherit}input[type=date],input[type=text],input[type=time]{border:1px solid #dce5dc;border-radius:7px;background:white;color:var(--ink);padding:10px;min-height:42px;min-width:0}
+button{border:0;border-radius:7px;padding:11px 15px;background:var(--green);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#edf2eb;color:#30463b}button:disabled{opacity:.55;cursor:wait}
+.note{color:#68766d;font-size:12px;line-height:1.7;margin:10px 0 0}
+.name-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.name-grid label span{font-weight:800;color:var(--green)}.name-grid input{width:100%}
+.employee-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.employee{border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.employee-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
+.employee-head strong{font-size:14px}.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#edf2eb;color:#536b58;white-space:nowrap}
+.tag.late{background:#fff1e7;color:#9a562d}.tag.done{background:#e7f3e9;color:#27613b}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:9px}.times label{display:grid;gap:5px;font-size:11px;color:var(--muted)}.times input{width:100%}
+.employee-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.employee-foot small{color:#647168;font-size:11px}.employee-foot button{padding:8px 12px;font-size:11px}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.metric{padding:14px;border-radius:9px;background:#f4f7f2}.metric small{display:block;color:var(--muted);font-size:11px}.metric b{display:block;font-size:21px;margin-top:3px;color:var(--green)}
+.status{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172b28;color:white;padding:11px 16px;border-radius:8px;display:none;z-index:5;max-width:calc(100% - 24px);box-shadow:0 6px 25px #0003}
+#toast.show{display:block}
+@media(max-width:760px){main{padding:0 12px 28px;margin:16px auto}.panel{padding:14px}.name-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.employee-grid{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr 1fr}.metric{padding:11px}.metric b{font-size:17px}}
+@media(max-width:380px){.summary{grid-template-columns:1fr}.times{gap:7px}.employee{padding:11px}}
+</style></head><body>
+<header><strong>DANA TIMEKEEPING</strong><a href="./">← Quay lại DANA SHOP</a></header>
+<main>
+ <div class="intro"><div><h1>Quản lý chấm công</h1><div class="sub">Dữ liệu đồng bộ trực tuyến giữa máy tính và điện thoại</div></div></div>
+ <section class="panel"><div class="toolbar">
+  <label>Ngày chấm công<input id="workDate" type="date"></label>
+  <button id="refreshBtn" class="secondary" type="button">Làm mới</button>
+  <button id="logoutBtn" class="secondary" type="button">Đăng xuất</button>
+ </div><p class="note">Ca làm cố định 08:00–18:00 · Nghỉ trưa 12:00–13:00 (trừ 1 giờ). Thứ 2–Thứ 7: sau 18:00 tính tăng ca; Chủ nhật: toàn bộ giờ làm tính tăng ca. Đi trễ nếu vào sau 08:00.</p></section>
+ <section class="panel"><h3 style="margin:0 0 12px">Danh sách 10 nhân viên</h3><div id="nameGrid" class="name-grid"></div><div style="margin-top:13px"><button id="saveNames" type="button">Lưu tên nhân viên</button></div></section>
+ <section class="panel"><div class="intro" style="margin-bottom:12px"><div><h3 style="margin:0">Bảng chấm công trong ngày</h3><div class="sub">Nhập giờ vào/ra trực tiếp hoặc dùng nút chấm công nhanh</div></div></div><div id="employeeGrid" class="employee-grid"><div class="status">Đang tải dữ liệu...</div></div></section>
+ <section class="panel"><h3 style="margin:0 0 12px">Tổng hợp trong ngày</h3><div class="summary"><div class="metric"><small>Nhân viên đã chấm vào</small><b id="presentCount">0/10</b></div><div class="metric"><small>Tổng giờ thường</small><b id="regularTotal">0.00</b></div><div class="metric"><small>Tổng giờ tăng ca</small><b id="overtimeTotal">0.00</b></div></div></section>
+ <div id="pageStatus" class="status">Đang xác minh quyền truy cập...</div>
+</main><div id="toast"></div>
 <script>
-const $=id=>document.getElementById(id), key='dana-timekeeping-v1';
-let data=JSON.parse(localStorage.getItem(key)||'{"names":{},"logs":{}}'), selected='';
-const today=()=>new Date().toLocaleDateString('en-CA');
-$('workDate').value=today();
-for(let i=1;i<=10;i++){const o=document.createElement('option');o.value=String(i);o.textContent='Nhân viên '+String(i).padStart(2,'0')+(data.names[i]?' · '+data.names[i]:'');$('empSelect').append(o)}
-function save(){localStorage.setItem(key,JSON.stringify(data))}
-function renderNameEditor(){const box=$('employeeNameRows');box.innerHTML='';for(let i=1;i<=10;i++){const row=document.createElement('label');row.className='name-row';const b=document.createElement('b');b.textContent='NV '+String(i).padStart(2,'0');const input=document.createElement('input');input.type='text';input.maxLength=60;input.placeholder='Nhập tên nhân viên '+i;input.dataset.employee=i;input.value=data.names[i]||'';row.append(b,input);box.append(row)}}
-function refreshEmployeeOptions(){for(let i=1;i<=10;i++)$('empSelect').options[i].textContent='Nhân viên '+String(i).padStart(2,'0')+(data.names[i]?' · '+data.names[i]:'')}
-$('saveAllNames').onclick=()=>{for(const input of document.querySelectorAll('#employeeNameRows input')){const n=input.dataset.employee;const name=input.value.trim();if(name)data.names[n]=name;else delete data.names[n]}save();refreshEmployeeOptions();if(selected)selectEmp(selected);render();$('nameStatus').textContent='Đã lưu tên của 10 vị trí nhân viên trên thiết bị này.';msg('Đã cập nhật danh sách tên nhân viên.')};
-function selectEmp(n){n=String(Number(n)||'');if(!n||Number(n)<1||Number(n)>10){selected='';$('empSelect').value='';$('shiftTitle').textContent='Giờ làm sẽ hiển thị tại đây';return}selected=n;$('empNo').value=n;$('empSelect').value=n;$('empName').value=data.names[n]||'';$('shiftTitle').textContent='Nhân viên '+String(n).padStart(2,'0')+(data.names[n]?' · '+data.names[n]:'')+' — Ca làm 08:00 đến 18:00';render()}
-$('empNo').addEventListener('input',e=>selectEmp(e.target.value));$('empSelect').addEventListener('change',e=>selectEmp(e.target.value));
-$('workDate').addEventListener('change',render);
-$('saveName').onclick=()=>{if(!selected)return msg('Vui lòng chọn nhân viên trước.');data.names[selected]=$('empName').value.trim();save();$('empSelect').options[Number(selected)].textContent='Nhân viên '+String(selected).padStart(2,'0')+(data.names[selected]?' · '+data.names[selected]:'');selectEmp(selected);msg('Đã lưu tên nhân viên trên thiết bị này.')};
-function msg(t){$('status').textContent=t}
-function record(){const d=$('workDate').value||today();data.logs[d]??={};data.logs[d][selected]??={};return data.logs[d][selected]}
-function nowTime(){return new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false})}
-$('clockIn').onclick=()=>{if(!selected)return msg('Hãy nhập số hoặc chọn nhân viên.');let r=record();if(r.in)return msg('Nhân viên này đã chấm công vào lúc '+r.in);r.in=nowTime();save();render();msg('Đã ghi nhận giờ vào: '+r.in)};
-$('clockOut').onclick=()=>{if(!selected)return msg('Hãy nhập số hoặc chọn nhân viên.');let r=record();if(!r.in)return msg('Chưa có giờ vào ca.');r.out=nowTime();save();render();msg('Đã ghi nhận giờ ra: '+r.out)};
-function durationMinutes(r){if(!r.in||!r.out)return 0;const [ih,im]=r.in.split(':').map(Number),[oh,om]=r.out.split(':').map(Number);let end=oh*60+om,start=ih*60+im;if(end<start)end+=1440;return Math.max(0,end-start)}
-function attendanceBreakdown(r,date){if(!r.in||!r.out)return {regular:0,overtime:0,total:0};const duration=durationMinutes(r);const sunday=new Date(date+'T12:00:00').getDay()===0;const net=Math.max(0,duration-60);if(sunday)return {regular:0,overtime:net,total:net};const [ih,im]=r.in.split(':').map(Number),[oh,om]=r.out.split(':').map(Number);let start=ih*60+im,end=oh*60+om;if(end<start)end+=1440;const overtime=Math.max(0,end-Math.max(start,18*60));const ot=Math.min(net,overtime);return {regular:Math.max(0,net-ot),overtime:ot,total:net}}
-function fmtHours(m){return m?((m/60).toFixed(2)+' giờ'):'—'}
-function render(){const d=$('workDate').value||today();const logs=data.logs[d]||{};const rows=Array.from({length:10},(_,i)=>String(i+1));$('logRows').innerHTML=rows.map(n=>{const r=logs[n]||{};const calc=attendanceBreakdown(r,d);return '<tr><td>NV '+String(n).padStart(2,'0')+' '+(data.names[n]||'')+'</td><td><input class="edit-time" type="time" id="editIn-'+n+'" value="'+(r.in||'')+'" aria-label="Giờ vào nhân viên '+n+'"></td><td><input class="edit-time" type="time" id="editOut-'+n+'" value="'+(r.out||'')+'" aria-label="Giờ ra nhân viên '+n+'"></td><td>'+fmtHours(calc.regular)+'</td><td><strong>'+fmtHours(calc.overtime)+'</strong></td><td><span class="tag">'+(r.out?'Hoàn tất':r.in?'Đang làm':'Chưa chấm')+'</span></td><td><button class="save-time" type="button" data-save-time="'+n+'">Lưu giờ</button></td></tr>'}).join('')}
-$('logRows').addEventListener('click',e=>{const b=e.target.closest('[data-save-time]');if(!b)return;const n=b.dataset.saveTime,d=$('workDate').value||today(),inn=$('editIn-'+n).value,out=$('editOut-'+n).value;if(out&&!inn){msg('Bạn cần nhập giờ vào trước khi nhập giờ ra.');return}if(inn&&!out){msg('Đã lưu giờ vào. Bạn có thể bổ sung giờ ra sau.')}data.logs[d]??={};if(!inn&&!out){delete data.logs[d][n]}else{data.logs[d][n]??={};data.logs[d][n].in=inn;data.logs[d][n].out=out}save();render();msg('Đã lưu giờ vào/ra cho nhân viên '+String(n).padStart(2,'0')+' ngày '+d+'.')});
-renderNameEditor();render();
+const SUPABASE_URL='https://toyidqenzamlrebiesvi.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable__NCtRe3xJWf_KJz8AfZbzg_ZX2QqMw0';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+let staff=[],records={};
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const toast=s=>{$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2800)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function calc(r,date){if(!r?.check_in||!r?.check_out)return {regular:0,overtime:0,total:0};const [ih,im]=r.check_in.slice(0,5).split(':').map(Number),[oh,om]=r.check_out.slice(0,5).split(':').map(Number);let start=ih*60+im,end=oh*60+om;if(end<start)end+=1440;const net=Math.max(0,end-start-60),sunday=new Date(date+'T12:00:00').getDay()===0;if(sunday)return {regular:0,overtime:net,total:net};const ot=Math.min(net,Math.max(0,end-Math.max(start,1080)));return {regular:Math.max(0,net-ot),overtime:ot,total:net}}
+const hours=m=>(m/60).toFixed(2)+' giờ';
+function status(r){if(r?.check_out)return ['Hoàn tất','done'];if(r?.check_in){return r.check_in.slice(0,5)>'08:00'?['Đi trễ','late']:['Đang làm','']}return ['Chưa chấm','']}
+async function verifyOwner(){const {data:{session},error}=await db.auth.getSession();if(error||!session){location.replace('./');return false}const {data:profile,error:profileError}=await db.from('admin_profiles').select('role').eq('user_id',session.user.id).maybeSingle();if(profileError||profile?.role!=='owner'){await db.auth.signOut();location.replace('./');return false}return true}
+async function loadStaff(){const {data,error}=await db.from('attendance_staff').select('employee_no,display_name,is_active').order('employee_no');if(error)throw error;staff=data||[];renderNames()}
+function renderNames(){$('nameGrid').innerHTML=staff.map(s=>'<label><span>NV '+String(s.employee_no).padStart(2,'0')+'</span><input type="text" maxlength="60" data-name="'+s.employee_no+'" value="'+esc(s.display_name)+'" placeholder="Tên nhân viên"></label>').join('')}
+async function saveNames(){const rows=[...document.querySelectorAll('[data-name]')].map(i=>({employee_no:Number(i.dataset.name),display_name:i.value.trim()}));const {error}=await db.from('attendance_staff').upsert(rows,{onConflict:'employee_no'});if(error){toast('Không lưu được tên: '+error.message);return}await loadStaff();renderRecords();toast('Đã lưu tên nhân viên trên hệ thống.')}
+async function loadRecords(){const date=$('workDate').value||today();const {data,error}=await db.from('attendance_records').select('work_date,employee_no,check_in,check_out').eq('work_date',date);if(error)throw error;records={};(data||[]).forEach(r=>records[r.employee_no]=r);renderRecords()}
+function renderRecords(){const date=$('workDate').value||today();let present=0,regular=0,overtime=0;$('employeeGrid').innerHTML=staff.map(s=>{const r=records[s.employee_no]||{},c=calc(r,date),st=status(r);if(r.check_in)present++;regular+=c.regular;overtime+=c.overtime;return '<article class="employee"><div class="employee-head"><strong>NV '+String(s.employee_no).padStart(2,'0')+' · '+esc(s.display_name||'Chưa đặt tên')+'</strong><span class="tag '+st[1]+'">'+st[0]+'</span></div><div class="times"><label>Giờ vào<input type="time" id="in-'+s.employee_no+'" value="'+(r.check_in||'').slice(0,5)+'"></label><label>Giờ ra<input type="time" id="out-'+s.employee_no+'" value="'+(r.check_out||'').slice(0,5)+'"></label></div><div class="employee-foot"><small>Thường: '+hours(c.regular)+' · OT: '+hours(c.overtime)+'</small><button type="button" data-save="'+s.employee_no+'">Lưu giờ</button></div></article>'}).join('');$('presentCount').textContent=present+'/10';$('regularTotal').textContent=(regular/60).toFixed(2)+' giờ';$('overtimeTotal').textContent=(overtime/60).toFixed(2)+' giờ'}
+async function saveRecord(n){const date=$('workDate').value||today(),inn=$('in-'+n).value||null,out=$('out-'+n).value||null;if(out&&!inn){toast('Cần nhập giờ vào trước giờ ra.');return}if(!inn&&!out){const {error}=await db.from('attendance_records').delete().eq('work_date',date).eq('employee_no',n);if(error){toast('Không xóa được giờ: '+error.message);return}delete records[n];renderRecords();toast('Đã xóa giờ chấm công.');return}const {data,error}=await db.from('attendance_records').upsert({work_date:date,employee_no:n,check_in:inn,check_out:out},{onConflict:'work_date,employee_no'}).select().single();if(error){toast('Không lưu được: '+error.message);return}records[n]=data;renderRecords();toast('Đã lưu giờ chấm công.')}
+async function quickClock(n,field){const date=$('workDate').value||today(),r=records[n]||{};if(field==='check_in'&&r.check_in){toast('Nhân viên đã chấm vào lúc '+r.check_in.slice(0,5));return}if(field==='check_out'&&!r.check_in){toast('Nhân viên chưa có giờ vào.');return}const val=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});const payload={work_date:date,employee_no:n,check_in:field==='check_in'?val:(r.check_in||null),check_out:field==='check_out'?val:(r.check_out||null)};const {data,error}=await db.from('attendance_records').upsert(payload,{onConflict:'work_date,employee_no'}).select().single();if(error){toast('Không ghi nhận được: '+error.message);return}records[n]=data;renderRecords();toast(field==='check_in'?'Đã ghi nhận giờ vào '+val:'Đã ghi nhận giờ ra '+val)}
+$('saveNames').onclick=saveNames;$('workDate').addEventListener('change',async()=>{try{await loadRecords()}catch(e){toast(e.message)}});$('refreshBtn').onclick=async()=>{try{await loadStaff();await loadRecords();toast('Đã làm mới dữ liệu.')}catch(e){toast(e.message)}};$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.replace('./')};
+$('employeeGrid').addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(b)saveRecord(Number(b.dataset.save))});
+(async()=>{try{$('workDate').value=today();if(!await verifyOwner())return;await loadStaff();await loadRecords();$('pageStatus').textContent='Đã xác minh quyền chủ cửa hàng. Dữ liệu được lưu trực tuyến.'}catch(e){$('pageStatus').textContent='Lỗi tải dữ liệu: '+e.message;console.error(e)}})();
 </script></body></html>
