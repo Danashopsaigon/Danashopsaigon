@@ -423,6 +423,11 @@
  #selectedQuotePage .selected-quote-meta input,#selectedQuotePage .selected-quote-meta select,#selectedQuotePage .quote-qty{border:0;background:transparent}
  #selectedQuotePage .selected-quote-table{min-width:0}
 }
+
+/* Fix trạng thái ẩn/hiện các khu vực trang: thuộc tính hidden luôn được ưu tiên */
+[hidden]{display:none!important}
+#selectedQuotePage:not([hidden]){display:block!important}
+
 </style></head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
@@ -948,6 +953,8 @@ function setBannerPalette(name){
 document.querySelectorAll('[data-palette]').forEach(b=>b.addEventListener('click',()=>setBannerPalette(b.dataset.palette)));
 
 async function init(){
+  // Luôn khởi tạo trang chủ ở trạng thái hiển thị; trang báo giá chỉ mở khi người dùng bấm nút.
+  $('selectedQuotePage').hidden=true;$('top').querySelector('.hero').hidden=false;$('featuredSection').hidden=true;$('catalog').hidden=false;$('featuredPage').hidden=true;document.querySelector('footer#contact').hidden=false;
   try{await loadSiteSettings()}catch(e){console.warn(e)}
   try{await loadProducts();syncFeaturedPageFromUrl()}catch(e){console.error(e);$('count').textContent='Không thể tải danh mục. Vui lòng tải lại trang.';toast('Lỗi kết nối dữ liệu: '+(e.message||'Không xác định'))}
   // Không tự kiểm tra admin_profiles khi khách chỉ mở trang công khai.
