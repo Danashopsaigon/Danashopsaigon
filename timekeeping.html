@@ -30,6 +30,7 @@ button.secondary{background:#edf2eb;color:#30463b}button:disabled{opacity:.55;cu
 .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .metric{padding:14px;border-radius:9px;background:#f4f7f2}.metric small{display:block;color:var(--muted);font-size:11px}.metric b{display:block;font-size:21px;margin-top:3px;color:var(--green)}
 .status{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+.chart-employee{border:1px solid var(--line);border-radius:9px;padding:12px}.chart-employee strong{display:block;margin-bottom:9px}.chart-line{display:grid;grid-template-columns:94px minmax(70px,1fr) 76px;gap:8px;align-items:center;margin:7px 0;font-size:11px}.chart-track{height:12px;background:#f0f3ef;border-radius:20px;overflow:hidden}.chart-fill{height:100%;min-width:0;border-radius:20px}.chart-value{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}@media(max-width:430px){.chart-line{grid-template-columns:78px minmax(55px,1fr) 68px;gap:6px;font-size:10px}.chart-employee{padding:10px}}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172b28;color:white;padding:11px 16px;border-radius:8px;display:none;z-index:5;max-width:calc(100% - 24px);box-shadow:0 6px 25px #0003}
 #toast.show{display:block}
 @media(max-width:760px){main{padding:0 12px 28px;margin:16px auto}.panel{padding:14px}.name-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.employee-grid{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr 1fr}.metric{padding:11px}.metric b{font-size:17px}}
@@ -51,6 +52,12 @@ button.secondary{background:#edf2eb;color:#30463b}button:disabled{opacity:.55;cu
   <div class="intro" style="margin-bottom:12px"><div><h3 style="margin:0">Tổng hợp chấm công theo tháng</h3><div class="sub">Ngày có mặt, giờ thường và tổng giờ tăng ca của từng nhân viên</div></div></div>
   <div class="toolbar"><label>Tháng thống kê<input id="summaryMonth" type="month"></label><button id="monthRefreshBtn" class="secondary" type="button">Cập nhật bảng tháng</button><button id="monthCsvBtn" type="button">Xuất Excel CSV</button></div>
   <div class="summary" style="margin-top:14px"><div class="metric"><small>Tổng lượt ngày công</small><b id="monthWorkDays">0</b></div><div class="metric"><small>Tổng giờ thường</small><b id="monthRegular">0.00 giờ</b></div><div class="metric"><small>Tổng giờ tăng ca</small><b id="monthOvertime">0.00 giờ</b></div></div>
+  <section id="monthlyCharts" style="margin-top:18px">
+   <h4 style="margin:0 0 10px">Biểu đồ giờ làm, tăng ca và ngày công</h4>
+   <p class="note" style="margin:0 0 12px">Mỗi nhân viên có 3 chỉ số riêng: giờ thường, giờ tăng ca và số ngày có chấm vào. Thanh biểu đồ tự co giãn theo số liệu cao nhất trong tháng.</p>
+   <div id="monthlyChartLegend" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:12px"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#397a60;margin-right:5px"></i>Giờ thường</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#d69a45;margin-right:5px"></i>Giờ tăng ca</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#6687b8;margin-right:5px"></i>Ngày công</span></div>
+   <div id="monthlyChartsBody" style="display:grid;gap:12px"><div class="status">Đang tổng hợp biểu đồ...</div></div>
+  </section>
   <div id="monthlyTableWrap" style="overflow-x:auto;margin-top:14px"><div class="status">Đang tải tổng hợp tháng...</div></div>
   <p class="note">Ngày công được tính khi có giờ vào. Bảng chi tiết bên dưới từng nhân viên hiển thị ngày làm, giờ vào/ra và giờ tăng ca theo từng ngày. Nghỉ trưa 12:00–13:00 được trừ theo thời gian thực tế giao nhau với ca làm, không trừ trùng.</p>
  </section>
@@ -101,7 +108,18 @@ function renderMonthlySummary(){
   return '<tr><td style="padding:10px;border-bottom:1px solid #edf1ec;vertical-align:top"><strong>NV '+String(s.employee_no).padStart(2,'0')+' · '+esc(s.display_name||'Chưa đặt tên')+'</strong>'+detailHtml+'</td><td style="padding:10px;border-bottom:1px solid #edf1ec;vertical-align:top;text-align:center">'+own.length+'</td><td style="padding:10px;border-bottom:1px solid #edf1ec;vertical-align:top;min-width:150px">'+dayLabels+'</td><td style="padding:10px;border-bottom:1px solid #edf1ec;vertical-align:top;text-align:right;white-space:nowrap">'+(regular/60).toFixed(2)+' giờ</td><td style="padding:10px;border-bottom:1px solid #edf1ec;vertical-align:top;text-align:right;white-space:nowrap;font-weight:700;color:#9a562d">'+(ot/60).toFixed(2)+' giờ</td></tr>';
  }).join('');
  $('monthWorkDays').textContent=totalDays;$('monthRegular').textContent=(totalRegular/60).toFixed(2)+' giờ';$('monthOvertime').textContent=(totalOT/60).toFixed(2)+' giờ';
+ renderMonthlyCharts();
  $('monthlyTableWrap').innerHTML='<table style="width:100%;min-width:760px;border-collapse:collapse"><thead><tr style="background:#f4f7f2"><th style="text-align:left;padding:10px">Nhân viên / Chi tiết</th><th style="padding:10px">Ngày công</th><th style="text-align:left;padding:10px">Các ngày đã làm</th><th style="text-align:right;padding:10px">Giờ thường</th><th style="text-align:right;padding:10px">Tăng ca</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="status">Chưa có nhân viên hoạt động</td></tr>')+'</tbody></table>';
+}
+function renderMonthlyCharts(){
+ const active=staff.filter(s=>s.is_active!==false);
+ const breakMap=new Map();
+ monthBreaks.forEach(b=>{const k=b.work_date+'_'+b.employee_no;if(!breakMap.has(k))breakMap.set(k,[]);breakMap.get(k).push(b)});
+ const stats=active.map(s=>{const own=monthRecords.filter(r=>r.employee_no===s.employee_no&&r.check_in);let regular=0,overtime=0;own.forEach(r=>{const v=calc(r,r.work_date,breakMap.get(r.work_date+'_'+s.employee_no)||[]);regular+=v.regular;overtime+=v.overtime});return {s,days:own.length,regular:regular/60,overtime:overtime/60}});
+ const maxHours=Math.max(1,...stats.map(x=>x.regular),...stats.map(x=>x.overtime));
+ const maxDays=Math.max(1,...stats.map(x=>x.days));
+ const line=(label,value,max,color,unit)=>'<div class="chart-line"><span>'+label+'</span><div class="chart-track"><div class="chart-fill" style="width:'+Math.max(0,Math.min(100,value/max*100))+'%;background:'+color+'"></div></div><span class="chart-value">'+value.toFixed(unit==='giờ'?2:0)+' '+unit+'</span></div>';
+ $('monthlyChartsBody').innerHTML=stats.length?stats.map(x=>'<div class="chart-employee"><strong>NV '+String(x.s.employee_no).padStart(2,'0')+' · '+esc(x.s.display_name||'Chưa đặt tên')+'</strong>'+line('Giờ thường',x.regular,maxHours,'#397a60','giờ')+line('Giờ tăng ca',x.overtime,maxHours,'#d69a45','giờ')+line('Ngày công',x.days,maxDays,'#6687b8','ngày')+'</div>').join(''):'<div class="status">Chưa có nhân viên để thống kê.</div>';
 }
 function exportMonthlyCsv(){
  const month=$('summaryMonth').value||today().slice(0,7),byKey=new Map();
