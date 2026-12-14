@@ -48,6 +48,53 @@ button.secondary{background:#edf2eb;color:#30463b}button:disabled{opacity:.55;cu
 #payrollTable .payroll-detail-row>td{border:1px solid #d8e1da}
 #payrollTable .payroll-detail-row table th,#payrollTable .payroll-detail-row table td{border:1px solid #d8e1da;padding:7px}
 
+
+/* Giao diện điện thoại: bảng lương dạng thẻ, ít phải kéo ngang */
+@media(max-width:600px){
+ body{font-size:13px}
+ main{padding:0 8px 22px!important;margin:8px auto!important}
+ .panel{padding:11px!important;margin-bottom:10px!important;border-radius:11px}
+ h1{font-size:20px!important}h2{font-size:17px!important}h3{font-size:15px!important}
+ .toolbar{gap:7px!important;flex-wrap:wrap}
+ button,.btn{min-height:36px;padding:8px 10px!important;font-size:12px!important}
+ input,select,textarea{font-size:16px!important;max-width:100%}
+ .name-grid{grid-template-columns:1fr!important;gap:8px!important}
+ .employee{padding:10px!important}
+ .times{gap:6px!important}
+ .summary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ .metric{padding:9px!important}.metric b{font-size:16px!important}
+ .chart-employee{padding:8px!important}
+ #payrollTable>div{overflow:visible!important}
+ #payrollTable table{min-width:0!important;width:100%!important;display:block}
+ #payrollTable thead{display:none}
+ #payrollTable tbody{display:grid;gap:9px}
+ #payrollTable tbody tr:not(.payroll-detail-row){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #d8e1da;border-radius:10px;overflow:hidden;background:#fff}
+ #payrollTable tbody tr:not(.payroll-detail-row)>td{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;padding:8px!important;border-right:0!important;border-bottom:1px solid #edf0ed!important;text-align:right!important;font-size:12px;overflow-wrap:anywhere}
+ #payrollTable tbody tr:not(.payroll-detail-row)>td:first-child{grid-column:1/-1;background:#f3f6f2;font-weight:700;text-align:left!important;font-size:14px}
+ #payrollTable tbody tr:not(.payroll-detail-row)>td:nth-child(2)::before{content:"Giờ thường";color:#68766d}
+ #payrollTable tbody tr:not(.payroll-detail-row)>td:nth-child(3)::before{content:"OT tính lương";color:#68766d}
+ #payrollTable tbody tr:not(.payroll-detail-row)>td:nth-child(4)::before{content:"Lương";color:#68766d}
+ #payrollTable tbody tr:not(.payroll-detail-row)>td:nth-child(5)::before{content:"Tiền cơm";color:#68766d}
+ #payrollTable tbody tr:not(.payroll-detail-row)>td:nth-child(6)::before{content:"Tiền OT";color:#68766d}
+ #payrollTable tbody tr:not(.payroll-detail-row)>td:nth-child(7)::before{content:"Đi trễ";color:#68766d}
+ #payrollTable tbody tr:not(.payroll-detail-row)>td:nth-child(8)::before{content:"Chuyên cần";color:#68766d}
+ #payrollTable tbody tr:not(.payroll-detail-row)>td:nth-child(9)::before{content:"Tạm tính";color:#68766d}
+ #payrollTable tbody tr:not(.payroll-detail-row)>td:nth-child(10){grid-column:1/-1;justify-content:center}
+ #payrollTable .attendance-bonus-input{width:88px!important;padding:6px!important}
+ #payrollTable .payroll-detail-row{display:block;border:1px solid #d8e1da;border-radius:9px;overflow:hidden}
+ #payrollTable .payroll-detail-row>td{display:block!important;padding:9px!important;overflow-x:auto}
+ #payrollTable .payroll-detail-row table{display:table!important;min-width:920px!important;width:100%!important}
+ #payrollTable .payroll-detail-row table th,#payrollTable .payroll-detail-row table td{white-space:nowrap;font-size:11px;padding:6px!important}
+ #payrollTable .payroll-detail-toggle{width:100%;max-width:220px}
+ .note{font-size:11px;line-height:1.45}
+}
+@media(max-width:380px){
+ .summary{grid-template-columns:1fr 1fr!important}
+ #payrollTable tbody tr:not(.payroll-detail-row){grid-template-columns:1fr}
+ #payrollTable tbody tr:not(.payroll-detail-row)>td:first-child,
+ #payrollTable tbody tr:not(.payroll-detail-row)>td:nth-child(10){grid-column:1}
+}
+
 </style></head><body>
 <header><strong>DANA TIMEKEEPING</strong><a href="./">← Quay lại DANA SHOP</a></header>
 <main>
