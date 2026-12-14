@@ -81,7 +81,7 @@ button.secondary{background:#edf2eb;color:#30463b}button:disabled{opacity:.55;cu
 <script>
 const SUPABASE_URL='https://toyidqenzamlrebiesvi.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable__NCtRe3xJWf_KJz8AfZbzg_ZX2QqMw0';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 let staff=[],records={},breaks={},monthRecords=[],monthBreaks=[],approvedLeaves=[];let lastAlertSignature='';
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
@@ -91,11 +91,44 @@ function calc(r,date,dayBreaks=[]){if(!r?.check_in||!r?.check_out)return {regula
 const hours=m=>(m/60).toFixed(2)+' giờ';
 function status(r){if(r?.check_out)return ['Hoàn tất','done'];if(r?.check_in){return r.check_in.slice(0,5)>'08:00'?['Đi trễ','late']:['Đang làm','']}return ['Chưa chấm','']}
 async function verifyOwner(){
- const {data:{user},error:authError}=await db.auth.getUser();
- if(authError||!user){await db.auth.signOut();location.replace('./');return false}
+ // Đọc phiên đã lưu trước; lỗi mạng không đồng nghĩa với việc người dùng đã đăng xuất.
+ let sessionResult;
+ try{sessionResult=await db.auth.getSession()}catch(e){
+  console.warn('Không đọc được phiên đăng nhập:',e);
+  $('pageStatus').textContent='Kết nối đang chập chờn nên chưa xác minh được phiên. Dữ liệu đăng nhập vẫn được giữ; vui lòng bấm Làm mới hoặc tải lại trang khi mạng ổn định.';
+  return false;
+ }
+ if(sessionResult.error){
+  console.warn('Lỗi đọc phiên đăng nhập:',sessionResult.error);
+  $('pageStatus').textContent='Chưa kiểm tra được phiên do lỗi kết nối. Phiên đăng nhập chưa bị xóa; vui lòng thử tải lại trang.';
+  return false;
+ }
+ const session=sessionResult.data?.session;
+ if(!session?.user){location.replace('./');return false}
+
+ // getUser xác minh tài khoản ở máy chủ. Nếu Auth tạm thời không phản hồi,
+ // giữ phiên cục bộ và không gọi signOut gây mất đăng nhập.
+ let userResult;
+ try{userResult=await db.auth.getUser()}catch(e){
+  console.warn('Không xác minh được tài khoản:',e);
+  $('pageStatus').textContent='Máy chủ xác thực đang phản hồi chậm. Phiên đăng nhập vẫn được giữ; vui lòng tải lại trang sau ít phút.';
+  return false;
+ }
+ if(userResult.error){
+  console.warn('Lỗi xác minh tài khoản:',userResult.error);
+  $('pageStatus').textContent='Chưa xác minh được tài khoản do lỗi kết nối. Hệ thống không tự đăng xuất để tránh mất phiên; vui lòng thử lại khi mạng ổn định.';
+  return false;
+ }
+ const user=userResult.data?.user;
+ if(!user){location.replace('./');return false}
+
  const {data:profile,error:profileError}=await db.from('admin_profiles').select('role').eq('user_id',user.id).maybeSingle();
- if(profileError){$('pageStatus').textContent='Không xác minh được quyền chủ cửa hàng do lỗi kết nối. Vui lòng tải lại trang; phiên đăng nhập chưa bị xóa.';return false}
- if(profile?.role!=='owner'){await db.auth.signOut();location.replace('./');return false}
+ if(profileError){
+  console.warn('Lỗi kiểm tra quyền chủ cửa hàng:',profileError);
+  $('pageStatus').textContent='Không xác minh được quyền chủ cửa hàng do lỗi kết nối. Phiên đăng nhập vẫn được giữ; vui lòng tải lại trang.';
+  return false;
+ }
+ if(profile?.role!=='owner'){location.replace('./');return false}
  return true;
 }
 async function migrateLegacyLocalData(){const marker='dana-timekeeping-cloud-migrated-v1';if(localStorage.getItem(marker))return;const raw=localStorage.getItem('dana-timekeeping-v1');if(!raw){localStorage.setItem(marker,'1');return}let legacy;try{legacy=JSON.parse(raw)}catch(e){return}try{const names=Object.entries(legacy.names||{}).map(([n,name])=>({employee_no:Number(n),display_name:String(name||'').trim()})).filter(x=>x.employee_no>=1&&x.employee_no<=10&&x.display_name);if(names.length){const {error}=await db.from('attendance_staff').upsert(names,{onConflict:'employee_no'});if(error)throw error}const rows=[];for(const [date,day] of Object.entries(legacy.logs||{})){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))continue;for(const [n,r] of Object.entries(day||{})){const employee=Number(n);if(employee<1||employee>10||!r?.in)continue;rows.push({work_date:date,employee_no:employee,check_in:r.in,check_out:r.out||null})}}if(rows.length){const {error}=await db.from('attendance_records').upsert(rows,{onConflict:'work_date,employee_no'});if(error)throw error}localStorage.setItem(marker,'1');toast('Đã chuyển dữ liệu chấm công cũ trên thiết bị này lên hệ thống.')}catch(e){console.error('Legacy attendance migration:',e);toast('Chưa chuyển được dữ liệu cũ: '+e.message)}}
