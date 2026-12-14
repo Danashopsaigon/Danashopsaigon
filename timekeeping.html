@@ -121,6 +121,15 @@ button.secondary{background:#edf2eb;color:#30463b}button:disabled{opacity:.55;cu
  #payrollTable .payroll-detail-row:not([hidden])>td{display:block!important}
 }
 
+
+/* Chỉ hiển thị một kiểu chi tiết theo kích thước màn hình; tránh lặp danh sách */
+#payrollTable .payroll-detail-desktop{display:block}
+#payrollTable .payroll-detail-mobile{display:none}
+@media(max-width:600px){
+ #payrollTable .payroll-detail-desktop{display:none!important}
+ #payrollTable .payroll-detail-mobile{display:block!important}
+}
+
 </style></head><body>
 <header><strong>DANA TIMEKEEPING</strong><a href="./">← Quay lại DANA SHOP</a></header>
 <main>
@@ -376,21 +385,25 @@ function renderPayroll(){
  let sum=0;
  const html=staff.filter(x=>x.is_active!==false).map(p=>{
   const rows=monthRecords.filter(r=>r.employee_no===p.employee_no&&r.check_in).sort((a,b)=>a.work_date.localeCompare(b.work_date));
-  let reg=0,ot=0,mealDays=0,lateMinutes=0;
+  let reg=0,ot=0,mealDays=0,lateMinutes=0,breakMinutesTotal=0;
   const daily=rows.map(r=>{
-   const c=calc(r,r.work_date,breakMap.get(r.work_date+'_'+p.employee_no)||[]);reg+=c.regular;ot+=c.overtime;
+   const dayBreaks=breakMap.get(r.work_date+'_'+p.employee_no)||[];
+   const c=calc(r,r.work_date,dayBreaks);reg+=c.regular;ot+=c.overtime;
    const cin=(r.check_in||'').slice(0,5),cout=(r.check_out||'').slice(0,5),meal=!!(cin&&cout&&cin<'12:00'&&cout>'13:00');if(meal)mealDays++;
    const [ih,im]=cin.split(':').map(Number),isSunday=new Date(r.work_date+'T12:00:00').getDay()===0;
    const late=!isSunday&&cin&&Number.isFinite(ih)&&Number.isFinite(im)?Math.max(0,ih*60+im-480):0;
-   if(p.salary_type!=='part_time')lateMinutes+=late;
-   return {r,c,meal,late};
+   const breakMinutes=dayBreaks.reduce((total,x)=>{if(!x.start_time||!x.end_time)return total;const [sh,sm]=x.start_time.slice(0,5).split(':').map(Number),[eh,em]=x.end_time.slice(0,5).split(':').map(Number);let start=sh*60+sm,end=eh*60+em;if(end<start)end+=1440;return total+Math.max(0,end-start)},0);
+   if(p.salary_type!=='part_time'){lateMinutes+=late;breakMinutesTotal+=breakMinutes}
+   return {r,c,meal,late,breakMinutes};
   });
   let absentDays=0;const startDay=Math.max(1,Number((p.start_date||month+'-01').slice(8,10))||1),presentDates=new Set(rows.map(r=>r.work_date));
   for(let day=startDay;day<=cutoff;day++){const date=month+'-'+String(day).padStart(2,'0');if(new Date(date+'T12:00:00').getDay()!==0&&!presentDates.has(date))absentDays++}
-  const isPartTime=p.salary_type==='part_time',regularHours=reg/60,actualOtHours=ot/60,lateHours=lateMinutes/60;
-  const otDeductHours=isPartTime?0:Math.min(actualOtHours,lateHours),payableOtHours=isPartTime?actualOtHours:Math.max(0,actualOtHours-lateHours);
-  // Phần đi trễ được bù bằng OT trước; chỉ phần đi trễ vượt OT mới làm giảm giờ lương cơ bản.
-  const creditedRegularHours=isPartTime?regularHours:regularHours+otDeductHours;
+  const isPartTime=p.salary_type==='part_time',regularHours=reg/60,actualOtHours=ot/60,lateHours=lateMinutes/60,breakHours=breakMinutesTotal/60;
+  const otAfterLate=isPartTime?actualOtHours:Math.max(0,actualOtHours-lateHours);
+  const payableOtHours=isPartTime?actualOtHours:Math.max(0,otAfterLate-breakHours);
+  const otDeductHours=isPartTime?0:Math.min(actualOtHours,lateHours);
+  // Đi trễ được trừ trước, sau đó trừ toàn bộ thời gian nghỉ giữa giờ khỏi OT còn lại.
+  const creditedRegularHours=isPartTime?regularHours:regularHours+Math.max(0,lateHours-actualOtHours);
   const hourlyEquivalent=isPartTime?Number(p.hourly_rate||0):Number(p.base_salary||0)/(weekdayCount*9||1);
   const wage=isPartTime?(regularHours+actualOtHours)*hourlyEquivalent:Number(p.base_salary||0)*(creditedRegularHours/(weekdayCount*9||1));
   const overtimePay=isPartTime?0:payableOtHours*hourlyEquivalent*Number(p.overtime_multiplier||1.5);
@@ -398,28 +411,32 @@ function renderPayroll(){
   const attendanceBonus=isPartTime?0:(Object.prototype.hasOwnProperty.call(monthBonusOverrides,p.employee_no)?Number(monthBonusOverrides[p.employee_no]):suggestedBonus);
   const total=wage+overtimePay+mealPay+attendanceBonus;sum+=total;
   const money=n=>Math.round(n).toLocaleString('vi-VN')+' đ',duration=m=>Math.floor(m/60)+' giờ '+String(m%60).padStart(2,'0')+' phút';
-  let lateToOffset=lateMinutes;
-  const detailRows=daily.map(({r,c,meal,late})=>{
+  let lateToOffset=lateMinutes,breakToOffset=breakMinutesTotal;
+  const detailRows=daily.map(({r,c,meal,late,breakMinutes})=>{
    const rh=c.regular/60,oh=c.overtime/60;
-   const deducted=isPartTime?0:Math.min(oh,lateToOffset/60);lateToOffset=Math.max(0,lateToOffset-deducted*60);
-   const netOt=isPartTime?oh:Math.max(0,oh-deducted);
+   const lateDeduct=isPartTime?0:Math.min(oh,lateToOffset/60);lateToOffset=Math.max(0,lateToOffset-lateDeduct*60);
+   const otAfterLate=isPartTime?oh:Math.max(0,oh-lateDeduct);
+   const breakDeduct=isPartTime?0:Math.min(otAfterLate,breakToOffset/60);breakToOffset=Math.max(0,breakToOffset-breakDeduct*60);
+   const netOt=isPartTime?oh:Math.max(0,otAfterLate-breakDeduct);
    const dayWage=isPartTime?(rh+oh)*hourlyEquivalent:rh*hourlyEquivalent,dayOt=isPartTime?0:netOt*hourlyEquivalent*Number(p.overtime_multiplier||1.5),dayMeal=meal?30000:0;
    const breaksForDay=breakMap.get(r.work_date+'_'+p.employee_no)||[],breakText=breaksForDay.map(x=>(x.start_time||'').slice(0,5)+'–'+(x.end_time||'').slice(0,5)).filter(x=>x!=='–').join(', ');
    return '<tr><td>'+esc(r.work_date)+'</td><td>'+esc((r.check_in||'').slice(0,5)||'—')+'</td><td>'+esc((r.check_out||'').slice(0,5)||'Chưa chấm ra')+'</td><td style="text-align:right">'+(isPartTime?'—':duration(late))+'</td><td style="text-align:right">'+rh.toFixed(2)+'</td><td style="text-align:right">'+oh.toFixed(2)+'</td><td style="text-align:right">'+netOt.toFixed(2)+'</td><td>'+(breakText?esc(breakText):'—')+'</td><td style="text-align:right">'+money(dayWage)+'</td><td style="text-align:right">'+money(dayOt)+'</td><td style="text-align:right">'+money(dayMeal)+'</td><td style="text-align:right;font-weight:700">'+money(dayWage+dayOt+dayMeal)+'</td></tr>';
   }).join('');
-  let mobileLateToOffset=lateMinutes;
-  const mobileDetailRows=daily.map(({r,c,meal,late})=>{
+  let mobileLateToOffset=lateMinutes,mobileBreakToOffset=breakMinutesTotal;
+  const mobileDetailRows=daily.map(({r,c,meal,late,breakMinutes})=>{
    const rh=c.regular/60,oh=c.overtime/60;
-   const deducted=isPartTime?0:Math.min(oh,mobileLateToOffset/60);mobileLateToOffset=Math.max(0,mobileLateToOffset-deducted*60);
-   const netOt=isPartTime?oh:Math.max(0,oh-deducted);
+   const lateDeduct=isPartTime?0:Math.min(oh,mobileLateToOffset/60);mobileLateToOffset=Math.max(0,mobileLateToOffset-lateDeduct*60);
+   const otAfterLate=isPartTime?oh:Math.max(0,oh-lateDeduct);
+   const breakDeduct=isPartTime?0:Math.min(otAfterLate,mobileBreakToOffset/60);mobileBreakToOffset=Math.max(0,mobileBreakToOffset-breakDeduct*60);
+   const netOt=isPartTime?oh:Math.max(0,otAfterLate-breakDeduct);
    const dayWage=isPartTime?(rh+oh)*hourlyEquivalent:rh*hourlyEquivalent,dayOt=isPartTime?0:netOt*hourlyEquivalent*Number(p.overtime_multiplier||1.5),dayMeal=meal?30000:0;
    const breaksForDay=breakMap.get(r.work_date+'_'+p.employee_no)||[],breakText=breaksForDay.map(x=>(x.start_time||'').slice(0,5)+'–'+(x.end_time||'').slice(0,5)).filter(x=>x!=='–').join(', ');
    const line=(label,value,emphasis=false)=>'<div class="payroll-mobile-line'+(emphasis?' payroll-mobile-total':'')+'"><span>'+label+'</span><strong>'+value+'</strong></div>';
-   return '<article class="payroll-day-card"><div class="payroll-day-title">'+esc(r.work_date)+'</div>'+line('Giờ vào',esc((r.check_in||'').slice(0,5)||'—'))+line('Giờ ra',esc((r.check_out||'').slice(0,5)||'Chưa chấm ra'))+line('Đi trễ',isPartTime?'—':duration(late))+line('Giờ thường',rh.toFixed(2)+' giờ')+line('OT thực tế',oh.toFixed(2)+' giờ')+line('OT sau trừ đi trễ',netOt.toFixed(2)+' giờ')+line('Nghỉ giữa giờ',breakText?esc(breakText):'—')+line('Tiền công',money(dayWage))+line('Tiền OT',money(dayOt))+line('Tiền cơm',money(dayMeal))+line('Thành tiền',money(dayWage+dayOt+dayMeal),true)+'</article>';
+   return '<article class="payroll-day-card"><div class="payroll-day-title">'+esc(r.work_date)+'</div>'+line('Giờ vào',esc((r.check_in||'').slice(0,5)||'—'))+line('Giờ ra',esc((r.check_out||'').slice(0,5)||'Chưa chấm ra'))+line('Đi trễ',isPartTime?'—':duration(late))+line('Giờ thường',rh.toFixed(2)+' giờ')+line('OT thực tế',oh.toFixed(2)+' giờ')+line('OT sau trừ đi trễ và nghỉ',netOt.toFixed(2)+' giờ')+line('Nghỉ giữa giờ',breakText?esc(breakText):'—')+line('Tiền công',money(dayWage))+line('Tiền OT',money(dayOt))+line('Tiền cơm',money(dayMeal))+line('Thành tiền',money(dayWage+dayOt+dayMeal),true)+'</article>';
   }).join('');
   const mobileTotalLine=(label,value)=>'<div class="payroll-mobile-line"><span>'+label+'</span><strong>'+value+'</strong></div>';
-  const mobileSummary='<div class="payroll-month-total"><div class="payroll-month-heading">Tổng cộng tháng</div>'+mobileTotalLine('Tổng đi trễ',isPartTime?'—':duration(lateMinutes))+mobileTotalLine('Tổng giờ thường',regularHours.toFixed(2)+' giờ')+mobileTotalLine('OT thực tế',actualOtHours.toFixed(2)+' giờ')+mobileTotalLine('OT tính lương',payableOtHours.toFixed(2)+' giờ')+mobileTotalLine('Tổng tiền công',money(wage))+mobileTotalLine('Tổng tiền OT',money(overtimePay))+mobileTotalLine('Tổng tiền cơm',money(mealPay))+mobileTotalLine('Số ngày vắng',String(absentDays))+mobileTotalLine('Tổng tiền',money(wage+overtimePay+mealPay))+'</div>';
-  const detail='<tr class="payroll-detail-row" data-payroll-detail="'+p.employee_no+'" hidden><td colspan="10" style="padding:12px;background:#f7faf7"><div style="font-weight:700;margin-bottom:8px">Chi tiết công và lương – '+esc(p.display_name||'NV '+p.employee_no)+' · '+esc(month)+'</div><div class="payroll-detail-desktop"><table style="width:100%;min-width:1100px;border-collapse:collapse;font-size:12px"><thead><tr><th>Ngày</th><th>Giờ vào</th><th>Giờ ra</th><th>Đi trễ</th><th>Giờ thường</th><th>OT thực tế</th><th>OT sau trừ trễ</th><th>Nghỉ giữa giờ</th><th>Tiền công</th><th>Tiền OT</th><th>Tiền cơm</th><th>Thành tiền</th></tr></thead><tbody>'+(detailRows||'<tr><td colspan="12">Chưa có dữ liệu chấm công trong tháng.</td></tr>')+'</tbody><tfoot><tr style="font-weight:700"><td colspan="3">Tổng cộng</td><td style="text-align:right">'+(isPartTime?'—':duration(lateMinutes))+'</td><td style="text-align:right">'+regularHours.toFixed(2)+'</td><td style="text-align:right">'+actualOtHours.toFixed(2)+'</td><td style="text-align:right">'+payableOtHours.toFixed(2)+'</td><td></td><td style="text-align:right">'+money(wage)+'</td><td style="text-align:right">'+money(overtimePay)+'</td><td style="text-align:right">'+money(mealPay)+'</td><td style="text-align:right">'+money(wage+overtimePay+mealPay)+'</td></tr></tfoot></table></div><div class="payroll-detail-mobile">'+(mobileDetailRows||'<div class="note">Chưa có dữ liệu chấm công trong tháng.</div>')+mobileSummary+'</div><p class="note" style="margin:8px 0 0">'+(isPartTime?'Part-time tính theo tổng giờ làm × '+money(hourlyEquivalent)+'/giờ.':'Tổng đi trễ: '+duration(lateMinutes)+'. OT thực tế: '+actualOtHours.toFixed(2)+' giờ. OT còn tính lương sau khi trừ đi trễ: '+payableOtHours.toFixed(2)+' giờ. Phần đi trễ được bù bằng OT; nếu đi trễ nhiều hơn OT thì phần chênh lệch mới giảm giờ lương cơ bản.')+' Phụ cấp cơm: 30.000đ/ngày đủ điều kiện. Số ngày vắng: '+absentDays+'.</p></td></tr>';
+  const mobileSummary='<div class="payroll-month-total"><div class="payroll-month-heading">Tổng cộng tháng</div>'+mobileTotalLine('Tổng đi trễ',isPartTime?'—':duration(lateMinutes))+mobileTotalLine('Tổng giờ thường',regularHours.toFixed(2)+' giờ')+mobileTotalLine('OT thực tế',actualOtHours.toFixed(2)+' giờ')+mobileTotalLine('Tổng nghỉ giữa giờ',duration(breakMinutesTotal))+mobileTotalLine('OT tính lương sau trừ trễ và nghỉ',payableOtHours.toFixed(2)+' giờ')+mobileTotalLine('Tổng tiền công',money(wage))+mobileTotalLine('Tổng tiền OT',money(overtimePay))+mobileTotalLine('Tổng tiền cơm',money(mealPay))+mobileTotalLine('Số ngày vắng',String(absentDays))+mobileTotalLine('Tổng tiền',money(wage+overtimePay+mealPay))+'</div>';
+  const detail='<tr class="payroll-detail-row" data-payroll-detail="'+p.employee_no+'" hidden><td colspan="10" style="padding:12px;background:#f7faf7"><div style="font-weight:700;margin-bottom:8px">Chi tiết công và lương – '+esc(p.display_name||'NV '+p.employee_no)+' · '+esc(month)+'</div><div class="payroll-detail-desktop"><table style="width:100%;min-width:1100px;border-collapse:collapse;font-size:12px"><thead><tr><th>Ngày</th><th>Giờ vào</th><th>Giờ ra</th><th>Đi trễ</th><th>Giờ thường</th><th>OT thực tế</th><th>OT sau trừ trễ & nghỉ</th><th>Nghỉ giữa giờ</th><th>Tiền công</th><th>Tiền OT</th><th>Tiền cơm</th><th>Thành tiền</th></tr></thead><tbody>'+(detailRows||'<tr><td colspan="12">Chưa có dữ liệu chấm công trong tháng.</td></tr>')+'</tbody><tfoot><tr style="font-weight:700"><td colspan="3">Tổng cộng</td><td style="text-align:right">'+(isPartTime?'—':duration(lateMinutes))+'</td><td style="text-align:right">'+regularHours.toFixed(2)+'</td><td style="text-align:right">'+actualOtHours.toFixed(2)+'</td><td style="text-align:right">'+payableOtHours.toFixed(2)+'</td><td style="text-align:right">'+duration(breakMinutesTotal)+'</td><td style="text-align:right">'+money(wage)+'</td><td style="text-align:right">'+money(overtimePay)+'</td><td style="text-align:right">'+money(mealPay)+'</td><td style="text-align:right">'+money(wage+overtimePay+mealPay)+'</td></tr></tfoot></table></div><div class="payroll-detail-mobile">'+(mobileDetailRows||'<div class="note">Chưa có dữ liệu chấm công trong tháng.</div>')+mobileSummary+'</div><p class="note" style="margin:8px 0 0">'+(isPartTime?'Part-time tính theo tổng giờ làm × '+money(hourlyEquivalent)+'/giờ.':'Tổng đi trễ: '+duration(lateMinutes)+'. OT thực tế: '+actualOtHours.toFixed(2)+' giờ. Tổng nghỉ giữa giờ: '+duration(breakMinutesTotal)+'. OT còn tính lương sau khi trừ đi trễ rồi trừ nghỉ giữa giờ: '+payableOtHours.toFixed(2)+' giờ. Phần đi trễ vượt OT mới giảm giờ lương cơ bản.')+' Phụ cấp cơm: 30.000đ/ngày đủ điều kiện. Số ngày vắng: '+absentDays+'.</p></td></tr>';
   const main='<tr><td style="padding:9px;border-bottom:1px solid var(--line)">'+esc(p.display_name||'NV '+p.employee_no)+(isPartTime?' <span class="tag">Part time</span>':'')+'</td><td style="padding:9px;text-align:right">'+regularHours.toFixed(2)+'</td><td style="padding:9px;text-align:right">'+(isPartTime?actualOtHours:payableOtHours).toFixed(2)+'</td><td style="padding:9px;text-align:right">'+money(wage)+'</td><td style="padding:9px;text-align:right">'+mealDays+' ngày · '+money(mealPay)+'</td><td style="padding:9px;text-align:right">'+money(overtimePay)+'</td><td style="padding:9px;text-align:center">'+(isPartTime?'—':duration(lateMinutes))+'</td><td style="padding:5px;text-align:center">'+(isPartTime?'—':'<input type="number" min="0" step="10000" class="attendance-bonus-input" data-bonus-employee="'+p.employee_no+'" value="'+attendanceBonus+'" aria-label="Thưởng chuyên cần '+esc(p.display_name)+'" style="width:112px;max-width:100%;padding:7px;border:1px solid var(--line);border-radius:6px;text-align:right">')+'</td><td style="padding:9px;text-align:right;font-weight:800">'+money(total)+'</td><td style="padding:9px;text-align:center"><button type="button" class="payroll-detail-toggle" data-employee="'+p.employee_no+'" aria-expanded="false" style="padding:6px 9px">Xem chi tiết</button></td></tr>';
   return main+detail;
  }).join('');
