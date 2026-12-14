@@ -455,6 +455,54 @@
 .quote-price-level-menu button{display:block;width:100%;text-align:left;padding:8px 9px;border:0;border-radius:5px;background:#fff;color:#20372f;font-size:12px;cursor:pointer}
 .quote-price-level-menu button:hover{background:#edf4ed}
 
+
+/* Mobile quotation: replace the wide spreadsheet with readable product cards */
+@media(max-width:650px){
+  #selectedQuotePage{overflow-x:hidden}
+  #selectedQuotePage>.wrap{width:100%;max-width:100%;padding-left:14px;padding-right:14px}
+  #selectedQuotePage .featured-page-head{align-items:flex-start;gap:12px;flex-wrap:wrap}
+  #selectedQuotePage .featured-page-head h1{font-size:27px;line-height:1.2;margin:8px 0}
+  #selectedQuotePage .featured-page-tools{width:100%;justify-content:flex-start}
+  #selectedQuotePage .back-featured{min-height:42px}
+  #selectedQuotePage .selected-quote-meta{grid-template-columns:minmax(0,1fr);gap:12px;margin:16px 0}
+  #selectedQuotePage .selected-quote-meta label{font-size:13px}
+  #selectedQuotePage .selected-quote-meta .field{height:48px;font-size:16px;min-width:0}
+  #selectedQuotePage .selected-quote-table-wrap{overflow:visible;border:0;background:transparent;border-radius:0}
+  #selectedQuotePage .selected-quote-table{width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0}
+  #selectedQuotePage .selected-quote-table thead{display:none}
+  #selectedQuotePage .selected-quote-table tbody{display:grid;gap:10px}
+  #selectedQuotePage .selected-quote-table tbody tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 10px;padding:14px 12px;background:#fff;border:1px solid #dce5dc;border-radius:12px;box-shadow:0 2px 8px rgba(20,42,34,.04)}
+  #selectedQuotePage .selected-quote-table tbody td{display:flex;flex-direction:column;justify-content:center;align-items:stretch;min-width:0;padding:0;border:0;text-align:left!important;white-space:normal!important;font-size:13px;line-height:1.45}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(1){position:absolute;top:10px;right:11px;z-index:1;display:flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:#edf3ed;color:#254b40;font-size:11px;font-weight:800}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(2){grid-column:1/-1;padding-right:28px}
+  #selectedQuotePage .quote-product-cell{display:flex;align-items:center;gap:11px;min-width:0}
+  #selectedQuotePage .quote-product-thumb{width:62px;height:62px;flex:0 0 62px;border-radius:9px}
+  #selectedQuotePage .quote-product-copy{min-width:0}
+  #selectedQuotePage .quote-product-copy .quote-product-name{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+  #selectedQuotePage .quote-product-copy small{display:block;margin-top:3px;font-size:11px}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(3)::before,
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(4)::before,
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(5)::before,
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6)::before{display:block;margin-bottom:5px;color:#758279;font-size:11px;font-weight:700}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(3)::before{content:"Đơn vị"}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(4)::before{content:"Số lượng"}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(5)::before{content:"Đơn giá"}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6)::before{content:"Thành tiền"}
+  #selectedQuotePage .quote-qty,
+  #selectedQuotePage .quote-price-input{width:100%;max-width:100%;min-height:43px;padding:9px 10px;font-size:16px;box-sizing:border-box;text-align:left}
+  #selectedQuotePage .quote-price-picker{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+  #selectedQuotePage .quote-price-level-btn{width:100%;min-height:36px;font-size:12px}
+  #selectedQuotePage .quote-price-level-menu{position:static;width:100%;min-width:0;box-shadow:none;border:1px solid #dce5dc;border-radius:8px}
+  #selectedQuotePage .quote-price-level-menu button{width:100%;text-align:left;white-space:normal;padding:9px 10px}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6){color:#21483d;font-size:15px;font-weight:800}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(7){grid-column:1/-1;align-items:flex-end}
+  #selectedQuotePage .quote-remove{min-height:36px;padding:7px 14px;font-size:12px}
+  #selectedQuotePage .selected-quote-total{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:17px 2px 20px;font-size:16px;flex-wrap:wrap}
+  #selectedQuotePage .selected-quote-total strong{font-size:clamp(21px,6vw,27px);text-align:right;overflow-wrap:anywhere}
+  #selectedQuotePage .selected-quote-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding-bottom:12px}
+  #selectedQuotePage .selected-quote-actions .action{width:100%;min-height:48px;white-space:normal;font-size:14px}
+}
+
 </style></head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
