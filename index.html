@@ -563,6 +563,7 @@
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
+(function(){try{const u=new URL(window.location.href);if(u.searchParams.get('utm_source')==='chatgpt.com'){u.searchParams.delete('utm_source');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){console.warn('Không thể làm sạch tham số URL:',e)}})();
 const SUPABASE_URL='https://toyidqenzamlrebiesvi.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable__NCtRe3xJWf_KJz8AfZbzg_ZX2QqMw0';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
