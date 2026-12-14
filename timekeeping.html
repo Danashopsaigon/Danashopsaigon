@@ -83,7 +83,13 @@ button.secondary{background:#edf2eb;color:#30463b}button:disabled{opacity:.55;cu
   <h3 id="attendanceGateTitle" style="margin:0">Xác thực chấm công</h3><p id="attendanceGateText" class="note" style="margin:0">Nhập mật khẩu riêng để mở bảng chấm công.</p>
   <label id="attendanceGatePasswordLabel">Mật khẩu<input id="attendanceGatePassword" type="password" autocomplete="current-password" required minlength="8" style="width:100%"></label>
   <label id="attendanceGateConfirmLabel" style="display:none">Nhập lại mật khẩu<input id="attendanceGateConfirm" type="password" autocomplete="new-password" style="width:100%"></label>
-  <p id="attendanceGateError" style="color:#a33;margin:0"></p><button id="attendanceGateSubmit" type="submit">Xác nhận</button>
+  <div id="attendanceRecoveryFields" style="display:none;gap:9px">
+  <label>Email tài khoản quản trị<input id="attendanceRecoveryEmail" type="email" autocomplete="username"></label>
+  <label>Mật khẩu đăng nhập quản trị<input id="attendanceRecoveryAdminPassword" type="password" autocomplete="current-password"></label>
+  <label>Mật khẩu chấm công mới<input id="attendanceRecoveryNew" type="password" minlength="8" autocomplete="new-password"></label>
+  <label>Nhập lại mật khẩu mới<input id="attendanceRecoveryConfirm" type="password" minlength="8" autocomplete="new-password"></label>
+ </div>
+ <p id="attendanceGateError" style="color:#a33;margin:0"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="attendanceGateSubmit" type="submit">Xác nhận</button><button id="attendanceForgotButton" type="button" style="background:#eef2ed;color:#21483d">Quên mật khẩu?</button><button id="attendanceRecoveryCancel" type="button" style="display:none;background:#eef2ed;color:#21483d">Quay lại</button></div>
  </form>
 </div><div id="toast"></div>
 <script>
@@ -115,10 +121,45 @@ async function requestAttendanceGate(){
  $('attendanceGatePassword').focus();
  return await new Promise(resolve=>{attendanceGateResolve=resolve});
 }
-$('attendanceGateForm').addEventListener('submit',async e=>{
- e.preventDefault();const password=$('attendanceGatePassword').value;
+let attendanceRecoveryMode=false;
+$('attendanceForgotButton').addEventListener('click',async()=>{
+ attendanceRecoveryMode=true;
+ $('attendanceGateTitle').textContent='Đặt lại mật khẩu chấm công';
+ $('attendanceGateText').textContent='Xác minh bằng email và mật khẩu tài khoản quản trị DANA Shop. Chỉ đúng tài khoản chủ cửa hàng đang đăng nhập mới được đặt lại.';
+ $('attendanceGatePasswordLabel').style.display='none';$('attendanceGateConfirmLabel').style.display='none';
+ $('attendanceRecoveryFields').style.display='grid';$('attendanceGateSubmit').textContent='Xác minh và đặt mật khẩu mới';
+ $('attendanceForgotButton').style.display='none';$('attendanceRecoveryCancel').style.display='inline-flex';
  $('attendanceGateError').textContent='';
+ try{const {data}=await db.auth.getUser();$('attendanceRecoveryEmail').value=data?.user?.email||''}catch(e){}
+});
+$('attendanceRecoveryCancel').addEventListener('click',()=>{
+ attendanceRecoveryMode=false;$('attendanceRecoveryFields').style.display='none';
+ $('attendanceGatePasswordLabel').style.display='block';
+ $('attendanceGateConfirmLabel').style.display=attendanceGateMode==='setup'?'grid':'none';
+ $('attendanceGateSubmit').textContent=attendanceGateMode==='setup'?'Lưu mật khẩu và mở':'Mở bảng chấm công';
+ $('attendanceForgotButton').style.display=attendanceGateMode==='verify'?'inline-flex':'none';
+ $('attendanceRecoveryCancel').style.display='none';
+ $('attendanceGateTitle').textContent=attendanceGateMode==='setup'?'Thiết lập mật khẩu chấm công':'Nhập mật khẩu chấm công';
+ $('attendanceGateText').textContent='Nhập mật khẩu riêng để tiếp tục vào bảng chấm công.';
+ $('attendanceGateError').textContent='';
+});
+$('attendanceGateForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('attendanceGateError').textContent='';
  try{
+  if(attendanceRecoveryMode){
+   const email=$('attendanceRecoveryEmail').value.trim().toLowerCase(),adminPassword=$('attendanceRecoveryAdminPassword').value,newPassword=$('attendanceRecoveryNew').value;
+   if(newPassword.length<8)throw new Error('Mật khẩu mới phải có ít nhất 8 ký tự.');
+   if(newPassword!==$('attendanceRecoveryConfirm').value)throw new Error('Mật khẩu mới nhập lại chưa khớp.');
+   const {data:before,error:beforeError}=await db.auth.getUser();if(beforeError||!before?.user)throw new Error('Phiên quản trị đã hết hạn. Hãy đăng nhập lại website.');
+   if(!before.user.email||before.user.email.toLowerCase()!==email)throw new Error('Email phải trùng với tài khoản quản trị đang đăng nhập.');
+   const {data:reauth,error:reauthError}=await db.auth.signInWithPassword({email,password:adminPassword});
+   if(reauthError)throw new Error('Email hoặc mật khẩu quản trị không chính xác.');
+   if(reauth.user?.id!==before.user.id)throw new Error('Tài khoản xác minh không trùng với chủ cửa hàng hiện tại.');
+   const {error:resetError}=await db.rpc('reset_attendance_password',{input_password:newPassword});if(resetError)throw resetError;
+   $('attendanceRecoveryAdminPassword').value='';$('attendanceRecoveryNew').value='';$('attendanceRecoveryConfirm').value='';
+   attendanceRecoveryMode=false;closeAttendanceGate(true);return;
+  }
+  const password=$('attendanceGatePassword').value;
   if(attendanceGateMode==='setup'){
    if(password.length<8)throw new Error('Mật khẩu phải có ít nhất 8 ký tự.');
    if(password!==$('attendanceGateConfirm').value)throw new Error('Mật khẩu nhập lại chưa khớp.');
