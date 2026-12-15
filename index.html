@@ -1406,5 +1406,15 @@ $('clearFeaturedFilter').addEventListener('click',()=>closeFeaturedPage());
 $('backFeaturedHome').addEventListener('click',()=>closeFeaturedPage());
 $('featuredPagePrice').addEventListener('change',e=>{featuredPagePriceType=e.target.value;page=1;renderFeaturedPage()});
 window.addEventListener('popstate',()=>syncFeaturedPageFromUrl());
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));document.querySelectorAll('.modalback').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));init();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));document.querySelectorAll('.modalback').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
+/* Bắt thao tác SỬA/ẨN ở capture phase để không bị thẻ sản phẩm hoặc thành phần con chặn sự kiện. */
+document.addEventListener('click',function(e){
+ const edit=e.target&&e.target.closest?e.target.closest('[data-product-edit]'):null;
+ if(edit){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{openQuickEdit(edit.getAttribute('data-product-edit'));}catch(err){console.error('Không mở được trình sửa sản phẩm:',err);toast('Không mở được cửa sổ sửa: '+(err.message||'Lỗi không xác định'));}return;}
+ const hide=e.target&&e.target.closest?e.target.closest('[data-product-hide]'):null;
+ if(hide){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{hideProductFromCard(hide.getAttribute('data-product-hide'));}catch(err){console.error('Không ẩn được sản phẩm:',err);toast('Không thực hiện được thao tác ẩn: '+(err.message||'Lỗi không xác định'));}}
+},true);
+window.openQuickEdit=openQuickEdit;
+window.hideProductFromCard=hideProductFromCard;
+init();
 </script></body></html>
