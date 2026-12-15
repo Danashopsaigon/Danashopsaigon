@@ -841,8 +841,11 @@ function applySiteSettings(v){
   $('heroTitle').innerHTML=esc(x.hero_title||'').replace(/\n/g,'<br>');
   $('heroDescription').textContent=x.hero_description||'';
   $('heroBenefits').innerHTML=[x.benefit_one,x.benefit_two,x.benefit_three].filter(Boolean).map(t=>`<span class="benefit"><i class="dot"></i> ${esc(t)}</span>`).join('');
+  const heroFont=x.hero_title_font||'Playfair Display';
+  const heroFontStack=`"${heroFont}", ${['Playfair Display','Georgia','Times New Roman','Garamond','Palatino Linotype','Book Antiqua','Cambria','Merriweather','Lora'].includes(heroFont)?'serif':'sans-serif'}`;
+  // Dùng duy nhất font đã chọn cho toàn bộ phần nội dung banner.
+  ['heroEyebrow','heroTitle','heroDescription','heroBenefits'].forEach(id=>{const el=$(id);if(el)el.style.fontFamily=heroFontStack});
   $('heroTitle').style.color=x.hero_title_color||'#182a27';
-  $('heroTitle').style.fontFamily=`"${x.hero_title_font||'Playfair Display'}", ${['Playfair Display','Georgia','Times New Roman','Garamond','Palatino Linotype','Book Antiqua','Cambria','Merriweather','Lora'].includes(x.hero_title_font)?'serif':'sans-serif'}`;
   $('heroDescription').style.color=x.hero_description_color||'#68766d';
   $('heroEyebrow').style.color=x.hero_eyebrow_color||'#6c7c6f';
   document.querySelectorAll('.benefit').forEach(el=>el.style.color=x.hero_benefit_color||'#52645a');
