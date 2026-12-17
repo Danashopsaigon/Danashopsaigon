@@ -1173,7 +1173,7 @@ function printSelectedInvoice(){
  '<table><thead><tr><th style="width:5%">STT</th><th>Tên hàng</th><th style="width:9%">ĐVT</th><th style="width:9%">Số lượng</th><th style="width:14%">Đơn giá</th><th style="width:15%">Thành tiền</th></tr></thead><tbody>'+rows+'</tbody></table>'+
  '<div class="summary"><div class="sumline"><span>Tổng số lượng bán:</span><b>'+fmt(items.reduce((a,p)=>a+Math.max(1,Number(quoteQuantities[p.id]||1)),0))+'</b></div><div class="sumline grand"><span>Tổng:</span><span>'+fmt(total)+' đ</span></div><div class="words">Khách đưa: '+fmt(total)+' đ</div></div>'+
  '<div class="note">DANA SHOP SAIGON · Cảm ơn Quý khách!</div><div class="sign"><div>Khách hàng<span>(Ký, họ tên)</span></div><div>Người lập<span>(Ký, họ tên)</span></div></div>'+
- '</div><script>window.addEventListener("load",()=>{setTimeout(()=>window.print(),350)})<\/script></body></html>';
+ '</div><div style="text-align:center;font:12px Arial,sans-serif;color:#555;margin:18px 0 8px">Chọn <b>In A4 / Lưu PDF</b> hoặc <b>In Bill K80</b> theo loại giấy đang sử dụng.</div></body></html>';
  const win=window.open('','_blank');
  if(!win){toast('Trình duyệt đang chặn cửa sổ hóa đơn. Hãy cho phép mở cửa sổ bật lên rồi thử lại.');return}
  win.document.open();win.document.write(html);win.document.close();
