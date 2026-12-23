@@ -517,6 +517,65 @@
 .quote-variant-options{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.quote-variant-choice{border:1px solid #dfe5de;background:#fff;border-radius:14px;padding:4px 7px;font-size:10px;color:#596a5f}.quote-variant-choice.active{border-color:#c94b4b;background:#fff7f6;color:#a33e3e;font-weight:700}
 /* DANA catalog filters */
 .toolbar{grid-template-columns:minmax(240px,1fr) 190px 160px 190px}.toolbar .quote-actions{grid-column:1/-1}.catalog-extra-filters{grid-column:1/-1;display:grid;grid-template-columns:minmax(120px,1fr) minmax(120px,1fr) auto;align-items:end;gap:10px;padding-top:2px}.catalog-extra-filters label{display:grid;gap:5px;font-size:11px;color:#68766d}.catalog-extra-filters .field{height:40px}.catalog-extra-filters .action{height:40px;white-space:nowrap}@media(max-width:900px){.toolbar{grid-template-columns:minmax(0,1fr) minmax(150px,1fr)}.toolbar .quote-actions,.catalog-extra-filters{grid-column:1/-1}}@media(max-width:600px){.toolbar{grid-template-columns:1fr 1fr;gap:8px;padding:10px}.toolbar #search{grid-column:1/-1}.toolbar #category,.toolbar #priceType,.toolbar #catalogSort{width:100%;min-width:0;font-size:12px}.catalog-extra-filters{grid-template-columns:1fr 1fr}.catalog-extra-filters .action{grid-column:1/-1;width:100%}.toolbar .quote-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.toolbar .quote-actions button:last-child{grid-column:1/-1}}
+
+/* Contact footer refresh: clean typography, readable contact cards */
+.contact-footer{font-family:'DM Sans',sans-serif}
+.contact-masthead{align-items:flex-start;gap:clamp(24px,4vw,56px);padding-bottom:32px}
+.contact-identity{flex:1 1 520px;max-width:760px}
+.contact-identity>.eyebrow{display:block;font-size:11px;line-height:1.5;letter-spacing:.19em}
+.contact-identity h2{font-family:'Playfair Display',serif;font-size:clamp(29px,3vw,38px);line-height:1.16;letter-spacing:-.02em;margin:12px 0 8px}
+.contact-tagline{font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.65;color:#c8c4ba;margin:0 0 22px}
+.contact-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.65;color:#e5e0d6}
+.contact-meta li{min-width:0;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08;overflow-wrap:anywhere}
+.contact-meta li:first-child{grid-column:1/-1}
+.contact-meta-icon{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#d9a64c18;color:#e0b66d;font-size:15px;margin-top:1px}
+.contact-meta a{color:#f1e5d5;text-decoration:none;font-weight:600;overflow-wrap:anywhere}
+.contact-meta a:hover{color:#f2c16c}
+.contact-separator{padding:0 7px;color:#a69b8c}
+.contact-socials{gap:10px;margin-top:16px}
+.contact-socials a{height:44px;padding:4px 10px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff0a}
+.contact-socials a img{height:34px;max-width:92px;border-radius:5px}
+.contact-socials .contact-social-facebook img{width:38px}
+.contact-socials .contact-social-zalo img{width:38px}
+.contact-socials .contact-social-shopee img{width:84px}
+.contact-hours-badge{width:min(100%,560px);padding:18px;border:1px solid #ffffff24;border-radius:15px}
+.contact-hours-badge .hours-heading{font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:.18em}
+.hours-columns{gap:10px}
+.hours-card{min-height:148px;padding:17px 12px;border-radius:12px}
+.hours-card .hours-day{font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:.08em}
+.hours-card strong{font-size:clamp(20px,2vw,26px)}
+.hours-card i{font-family:'DM Sans',sans-serif;font-size:13px}
+.contact-bottomline{font-family:'DM Sans',sans-serif;font-size:11px}
+@media(max-width:700px){
+ .contact-footer{padding:30px 0 18px}
+ .contact-masthead{min-height:0;gap:23px;padding-bottom:25px;flex-direction:column-reverse;align-items:stretch}
+ .contact-identity{flex:none;width:100%;max-width:none}
+ .contact-identity>.eyebrow{font-size:10px;letter-spacing:.16em}
+ .contact-identity h2{font-size:clamp(27px,7.2vw,34px);line-height:1.18;margin:11px 0 7px}
+ .contact-tagline{font-size:14px;line-height:1.6;margin-bottom:17px}
+ .contact-meta{grid-template-columns:1fr;gap:8px;font-size:14px}
+ .contact-meta li{grid-column:1!important;padding:12px 13px;gap:10px;line-height:1.55}
+ .contact-meta-icon{width:24px;height:24px;font-size:14px}
+ .contact-socials{margin-top:13px;gap:9px}
+ .contact-socials a{height:42px;padding:4px 9px}
+ .contact-socials a img{height:31px}
+ .contact-socials .contact-social-facebook img,.contact-socials .contact-social-zalo img{width:34px}
+ .contact-socials .contact-social-shopee img{width:76px}
+ .contact-hours-badge{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:11px;padding:15px;border-radius:14px;text-align:center}
+ .contact-hours-badge>span{font-size:11px}
+ .hours-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .hours-card{min-height:132px;padding:13px 6px;gap:8px}
+ .hours-card .hours-day{font-size:10px}
+ .hours-card strong{font-size:clamp(18px,5.4vw,24px)}
+ .hours-card i{font-size:12px}
+ .contact-map-wrap{height:235px}
+ .contact-bottomline{font-size:10px}
+}
+@media(max-width:380px){
+ .contact-meta{font-size:13px}
+ .hours-card strong{font-size:18px}
+ .contact-identity h2{font-size:27px}
+}
 </style></head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
