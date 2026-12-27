@@ -1243,8 +1243,7 @@ function printSelectedInvoice(){
  const rows=items.map((p,i)=>{
   const qty=normalizeQuoteQuantity(quoteQuantities[p.id]??defaultQuoteQuantity(p,type));
   const variant=normalizeVariants(p.variants)[Number((window.danaVariantChoice||{})[p.id]||0)];
-  const packagePrice=Object.prototype.hasOwnProperty.call(quoteCustomPrices,p.id)?Math.max(0,Number(quoteCustomPrices[p.id])||0):(Number(variant?variant[type]:p[type])||0);
-  const price=quoteUnitPrice(p,type,packagePrice),line=qty*price;total+=line;
+  const price=quoteSelectedUnitPrice(p,type),line=qty*price;total+=line;
   receiptRows+='<div class="r-item"><div class="r-name">'+esc(p.name)+'</div><div class="r-detail"><span>'+esc(p.unit||'—')+' × '+fmt(qty)+'</span><span>'+fmt(price)+' đ</span></div><div class="r-line-total">'+fmt(line)+' đ</div></div>';
   return '<tr><td class="center">'+(i+1)+'</td><td>'+esc(p.name)+'</td><td class="center">'+esc(p.unit||'—')+'</td><td class="right">'+fmt(qty)+'</td><td class="right">'+fmt(price)+'</td><td class="right">'+fmt(line)+'</td></tr>';
  }).join('');
