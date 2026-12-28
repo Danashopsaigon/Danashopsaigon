@@ -859,6 +859,27 @@
 }
 
 </style>
+<style>
+
+/* Recipe details open in a focused modal window */
+.recipe-modal[hidden]{display:none!important}
+.recipe-modal{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:18px}
+.recipe-modal-backdrop{position:absolute;inset:0;background:rgba(12,25,20,.62);backdrop-filter:blur(3px)}
+.recipe-modal-panel{position:relative;z-index:1;width:min(680px,100%);max-height:min(88vh,900px);overflow:auto;background:#fff;border:1px solid #dce5dc;border-radius:16px;box-shadow:0 22px 70px #0004}
+.recipe-modal-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:#fff;border-bottom:1px solid #e8eee8}
+.recipe-modal-head h2{margin:0;color:#203c31;font:600 24px 'Playfair Display',serif}
+.recipe-modal-close{width:38px;height:38px;flex:none;border:0;border-radius:50%;background:#edf3ed;color:#21483d;font-size:27px;line-height:1;cursor:pointer}
+.recipe-modal-content{padding:18px 20px 22px}
+body.recipe-modal-open{overflow:hidden}
+@media(max-width:600px){
+ .recipe-modal{padding:10px;align-items:flex-end}
+ .recipe-modal-panel{width:100%;max-height:88dvh;border-radius:16px 16px 10px 10px}
+ .recipe-modal-head{padding:13px 16px}
+ .recipe-modal-head h2{font-size:21px}
+ .recipe-modal-content{padding:15px 16px 20px}
+}
+
+</style>
 </head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
@@ -876,6 +897,13 @@
   </div>
   <div class="recipe-grid" id="recipeGrid"></div>
  </div>
+  <div class="recipe-modal" id="recipeModal" hidden role="dialog" aria-modal="true" aria-labelledby="recipeModalTitle">
+   <div class="recipe-modal-backdrop" data-recipe-close></div>
+   <div class="recipe-modal-panel">
+    <div class="recipe-modal-head"><h2 id="recipeModalTitle"></h2><button type="button" class="recipe-modal-close" data-recipe-close aria-label="Đóng">×</button></div>
+    <div class="recipe-modal-content" id="recipeModalContent"></div>
+   </div>
+  </div>
 </section>
 <section class="featured-section" id="featuredSection" hidden><div class="wrap"><div class="featured-panel"><div class="featured-head"><h2>Danh mục nổi bật</h2><span>Chọn nhanh theo nhóm sản phẩm</span></div><div class="featured-grid" id="featuredGrid"></div></div></div></section>
 <section class="section" id="catalog"><div class="wrap"><div class="sectionhead"><div><div class="eyebrow">Explore our products</div><h2>Danh mục sản phẩm</h2></div><div class="count" id="count">Đang tải sản phẩm...</div></div><div id="featuredFilterBanner" hidden style="display:none;margin:0 0 16px;padding:14px 18px;border:1px solid #d9e4d7;border-radius:12px;background:#f0f5ee;align-items:center;justify-content:space-between;gap:12px"><div><strong id="featuredFilterTitle" style="font-size:18px;color:#183b2e"></strong><div id="featuredFilterSubtitle" style="font-size:13px;color:#68766d;margin-top:3px"></div></div><button type="button" id="clearFeaturedFilter" class="action light" style="white-space:nowrap">← Xem tất cả sản phẩm</button></div><div class="toolbar"><input id="search" class="field" placeholder="⌕  Tìm nhanh sản phẩm, thương hiệu... (ví dụ: whipping, bơ, cacao)" autocomplete="off"><select id="category" class="field"><option value="">Tất cả danh mục</option></select><input type="hidden" id="priceType" value="price"><select id="catalogSort" class="field" aria-label="Sắp xếp sản phẩm"><option value="name-asc">Sắp xếp: Tên A–Z</option><option value="price-asc">Giá thấp đến cao</option><option value="price-desc">Giá cao đến thấp</option></select><div class="catalog-extra-filters"><label>Giá từ<input id="catalogMinPrice" class="field" type="number" min="0" inputmode="numeric" placeholder="Tối thiểu"></label><label>Đến giá<input id="catalogMaxPrice" class="field" type="number" min="0" inputmode="numeric" placeholder="Tối đa"></label><button type="button" id="clearCatalogFilters" class="action light">Xóa bộ lọc</button></div><div class="quote-actions"><button class="action light" id="copyQuoteLink">Sao chép link báo giá</button><button class="action light" id="openSelectedQuote">Báo giá sản phẩm (0)</button></div></div><div class="grid" id="products"></div><div class="pagination" id="pagination"></div></div></section><section id="selectedQuotePage" class="selected-quote-page" hidden><div class="wrap"><div class="featured-page-head"><div><div class="eyebrow">DANA SHOP SAIGON · BAKING SUPPLIES</div><h1>Báo giá sản phẩm</h1><p id="selectedQuoteCount">Danh sách sản phẩm khách hàng lựa chọn.</p></div><div class="featured-page-tools"><button type="button" class="back-featured" id="backToCatalogFromQuote">← Quay lại sản phẩm</button></div></div><div class="selected-quote-meta"><label>Tên khách hàng<input id="quoteCustomerName" class="field" placeholder="Nhập tên khách hàng"></label><label>Số điện thoại<input id="quoteCustomerPhone" class="field" placeholder="Nhập số điện thoại"></label><label>Loại giá<select id="selectedQuotePrice" class="field"><option value="price">Giá lẻ</option><option value="priceSi">Giá sỉ</option><option value="priceBuon">Giá buôn</option><option value="priceDaiLi">Giá đại lý</option></select></label></div><div id="selectedQuoteItems"></div><div class="selected-quote-total" id="selectedQuoteTotal"></div><div class="selected-quote-actions"><button type="button" class="action light" id="backToCatalogFromQuote2">← Chọn thêm sản phẩm</button><button type="button" class="action" id="printSelectedQuote">In / Lưu báo giá PDF</button><button type="button" class="action" id="shareQuoteZalo" style="background:#0877e8;border-color:#0877e8;color:#fff">Gửi báo giá qua Zalo</button><button type="button" class="action" id="paySelectedQuote" hidden>Thanh Toán</button></div></div></section><section class="featured-page" id="featuredPage" hidden><div class="wrap"><div class="featured-page-head"><div><div class="eyebrow">DANA SHOP SAIGON · BAKING SUPPLIES</div><h1 id="featuredPageTitle">Danh mục sản phẩm</h1><p id="featuredPageDescription">Các mặt hàng trong danh mục đã chọn.</p></div><div class="featured-page-tools"><span class="featured-page-count" id="featuredPageCount"></span><button type="button" class="back-featured" id="backFeaturedHome">← Trang chủ</button></div></div><div class="toolbar"><input type="hidden" id="featuredPagePrice" value="price"></div><div class="grid" id="featuredPageProducts"></div><div class="pagination" id="featuredPagePagination"></div></div></section></main>
@@ -1494,7 +1522,12 @@ $('recipeMoreBtn')?.addEventListener('click',()=>{
  if(!recipeExpanded)$('recipes')?.scrollIntoView({behavior:'smooth',block:'start'});
 });
 $('recipeSearch')?.addEventListener('input',renderRecipes);
+function closeRecipeModal(){const modal=$('recipeModal');if(modal)modal.hidden=true;document.body.classList.remove('recipe-modal-open')}
+$('recipeModal')?.addEventListener('click',e=>{if(e.target.closest('[data-recipe-close]'))closeRecipeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('recipeModal')?.hidden)closeRecipeModal()});
 $('recipeGrid')?.addEventListener('click',e=>{
+ const summary=e.target.closest('.recipe-card summary');
+ if(summary){e.preventDefault();const card=summary.closest('.recipe-card');const modal=$('recipeModal');$('recipeModalTitle').textContent=card?.querySelector('summary h3')?.textContent||'Công thức làm bánh';$('recipeModalContent').innerHTML=card?.querySelector('.recipe-card-body')?.innerHTML||'';modal.hidden=false;document.body.classList.add('recipe-modal-open');return}
  const search=e.target.closest('[data-recipe-search]');
  if(search){const recipe=DANA_RECIPES.find(r=>r.id===search.dataset.recipeSearch);if(!recipe)return;const first=recipe.ingredients.map(x=>x[0]).find(n=>recipeProductMatches(recipe.ingredients.find(x=>x[0]===n)[2]).length);if(first){$('search').value=first;$('category').value='';page=1;render();$('catalog').scrollIntoView({behavior:'smooth',block:'start'})}else toast('Chưa tìm thấy sản phẩm trùng tên nguyên liệu trong danh mục DANA.');return}
  const copy=e.target.closest('[data-recipe-copy]');if(copy){const recipe=DANA_RECIPES.find(r=>r.id===copy.dataset.recipeCopy);if(!recipe)return;const text=recipe.name+'\n'+recipe.ingredients.map(x=>x[0]+': '+x[1]).join('\n');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast('Đã sao chép danh sách nguyên liệu.')).catch(()=>toast('Không thể sao chép trên trình duyệt này.'));else toast('Trình duyệt không hỗ trợ sao chép.')}
