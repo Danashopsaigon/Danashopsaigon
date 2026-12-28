@@ -600,6 +600,10 @@
 .recipe-card summary:hover{background:#edf2e9}
 .recipe-card h3{font:600 20px 'Playfair Display',serif;margin:0;color:#203c31}
 .recipe-card-body{padding:17px 18px 18px;border-top:1px solid #edf0e9}
+.recipe-more-wrap{display:flex;justify-content:center;margin-top:20px}
+.recipe-more-btn{border:1px solid #cfd9ce;background:#fff;color:#31513f;border-radius:7px;padding:11px 24px;font-size:12px;font-weight:700;letter-spacing:.02em;cursor:pointer;transition:.2s}
+.recipe-more-btn:hover{background:#254b40;color:#fff;border-color:#254b40}
+.recipe-more-wrap[hidden]{display:none}
 .recipe-card-body h4{font-size:12px;margin:0 0 9px;color:#324d3e}
 .recipe-ingredients{display:grid;gap:7px;margin:0 0 14px;padding:0;list-style:none}
 .recipe-ingredients li{display:flex;justify-content:space-between;gap:10px;font-size:11px;border-bottom:1px solid #f0f1ec;padding-bottom:6px}
@@ -629,6 +633,7 @@
    <input class="recipe-search" id="recipeSearch" type="search" placeholder="Tìm công thức: Nougat, Tiramisu...">
   </div>
   <div class="recipe-grid" id="recipeGrid"></div>
+  <div class="recipe-more-wrap" id="recipeMoreWrap"><button type="button" class="recipe-more-btn" id="recipeMoreBtn">Xem thêm công thức ↓</button></div>
  </div>
 </section>
 <section class="featured-section" id="featuredSection" hidden><div class="wrap"><div class="featured-panel"><div class="featured-head"><h2>Danh mục nổi bật</h2><span>Chọn nhanh theo nhóm sản phẩm</span></div><div class="featured-grid" id="featuredGrid"></div></div></div></section>
@@ -1225,16 +1230,24 @@ function recipeProductMatches(aliases){
  const norm=aliases.map(normalizeSearchText);
  return products.filter(p=>{const n=normalizeSearchText(p.name||'');return norm.some(a=>n.includes(a)||a.includes(n))}).slice(0,5);
 }
+let recipeExpanded=false;
 function renderRecipes(){
  const grid=$('recipeGrid');if(!grid)return;
  const q=normalizeSearchText($('recipeSearch')?.value||'');
  const items=DANA_RECIPES.filter(r=>!q||normalizeSearchText([r.name,r.category,r.desc,...r.ingredients.map(x=>x[0])].join(' ')).includes(q));
- grid.innerHTML=items.map(r=>{
+ const visible=(q||recipeExpanded)?items:items.slice(0,6);
+ grid.innerHTML=visible.map(r=>{
   const matched=r.ingredients.map(i=>({ingredient:i,products:recipeProductMatches(i[2])}));
   const count=matched.filter(x=>x.products.length).length;
   return '<details class="recipe-card"><summary><h3>'+r.name+'</h3></summary><div class="recipe-card-body"><div class="recipe-kicker">'+r.category+'</div><p style="font-size:12px;color:#6d7b72;margin:5px 0 13px">'+r.desc+'</p><div class="recipe-meta"><span>◷ '+r.time+'</span><span>♧ '+r.yield+'</span></div><h4 style="font-size:12px;margin:17px 0 9px;color:#324d3e">Nguyên liệu</h4><ul class="recipe-ingredients">'+matched.map(x=>'<li><span>'+x.ingredient[0]+'</span><b>'+x.ingredient[1]+'</b></li>').join('')+'</ul><p class="recipe-match '+(count?'':'none')+'">'+count+'/'+r.ingredients.length+' nhóm nguyên liệu có sản phẩm DANA khớp tên. '+(count?'Bấm để tìm trong danh mục.':'Chưa tìm thấy sản phẩm khớp tự động.')+'</p><h4 style="font-size:12px;margin:15px 0 9px;color:#324d3e">Cách làm</h4><ol class="recipe-steps">'+r.steps.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="recipe-actions"><button class="primary" type="button" data-recipe-search="'+r.id+'">Tìm nguyên liệu DANA</button><button type="button" data-recipe-copy="'+r.id+'">Sao chép nguyên liệu</button></div><p class="recipe-match">'+r.note+'</p></div></details>';
  }).join('')||'<div class="empty">Chưa tìm thấy công thức phù hợp.</div>';
+ const more=$('recipeMoreWrap'),btn=$('recipeMoreBtn');
+ if(more&&btn){more.hidden=!!q||items.length<=6;btn.textContent=recipeExpanded?'Thu gọn ↑':'Xem thêm công thức ↓';}
 }
+$('recipeMoreBtn')?.addEventListener('click',()=>{
+ recipeExpanded=!recipeExpanded;renderRecipes();
+ if(!recipeExpanded)$('recipes')?.scrollIntoView({behavior:'smooth',block:'start'});
+});
 $('recipeSearch')?.addEventListener('input',renderRecipes);
 $('recipeGrid')?.addEventListener('click',e=>{
  const search=e.target.closest('[data-recipe-search]');
