@@ -1215,7 +1215,7 @@ async function init(){
   // Luôn khởi tạo trang chủ ở trạng thái hiển thị; trang báo giá chỉ mở khi người dùng bấm nút.
   $('selectedQuotePage').hidden=true;$('top').querySelector('.hero').hidden=false;$('featuredSection').hidden=true;$('catalog').hidden=false;$('featuredPage').hidden=true;document.querySelector('footer#contact').hidden=false;
   try{await loadSiteSettings()}catch(e){console.warn(e)}
-  try{await loadProducts();syncFeaturedPageFromUrl()}catch(e){console.error(e);$('count').textContent='Không thể tải danh mục. Vui lòng tải lại trang.';toast('Lỗi kết nối dữ liệu: '+(e.message||'Không xác định'))}
+  try{await loadProducts();renderRecipes();syncFeaturedPageFromUrl()}catch(e){console.error(e);$('count').textContent='Không thể tải danh mục. Vui lòng tải lại trang.';toast('Lỗi kết nối dữ liệu: '+(e.message||'Không xác định'))}
   // Không tự kiểm tra admin_profiles khi khách chỉ mở trang công khai.
   // Chỉ xác minh quyền quản trị khi người dùng chủ động mở mục Quản trị.
 
