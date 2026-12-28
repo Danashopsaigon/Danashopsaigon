@@ -692,6 +692,33 @@
 }
 
 </style>
+<style>
+/* Final mobile quote layout: compact single-line calculation */
+
+/* Final mobile quote layout: compact single-line calculation */
+@media(max-width:650px){
+#selectedQuotePage .selected-quote-table tbody tr{grid-template-columns:minmax(0,1.15fr) minmax(0,.82fr) minmax(0,1fr);gap:7px 8px;align-items:end;padding:10px}
+#selectedQuotePage .selected-quote-table tbody td:nth-child(2){grid-column:1/-1;padding-right:24px}
+#selectedQuotePage .quote-product-meta{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+#selectedQuotePage .quote-unit-inline{color:#758279}
+#selectedQuotePage .selected-quote-table tbody td:nth-child(3){display:none!important}
+#selectedQuotePage .selected-quote-table tbody td:nth-child(5){grid-column:1;grid-row:2}
+#selectedQuotePage .selected-quote-table tbody td:nth-child(4){grid-column:2;grid-row:2}
+#selectedQuotePage .selected-quote-table tbody td:nth-child(6){grid-column:3;grid-row:2}
+#selectedQuotePage .selected-quote-table tbody td:nth-child(5)::before{content:"Đơn giá"}
+#selectedQuotePage .selected-quote-table tbody td:nth-child(4)::before{content:"Số lượng"}
+#selectedQuotePage .selected-quote-table tbody td:nth-child(6)::before{content:"Thành tiền"}
+#selectedQuotePage .quote-price-picker{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0}
+#selectedQuotePage .quote-price-picker .quote-price-input,#selectedQuotePage .quote-qty{width:100%;min-width:0;min-height:36px;padding:5px 6px;font-size:13px;box-sizing:border-box}
+#selectedQuotePage .quote-price-level-btn{width:100%;min-height:25px;padding:3px 4px;font-size:10px}
+#selectedQuotePage .quote-price-level-menu{position:absolute;top:calc(100% + 4px);right:0;width:min(230px,78vw);z-index:40}
+#selectedQuotePage .selected-quote-table tbody td:nth-child(5),#selectedQuotePage .selected-quote-table tbody td:nth-child(4){position:relative}
+#selectedQuotePage .selected-quote-table tbody td:nth-child(5)::after{content:"×";position:absolute;right:-8px;top:58%;transform:translate(50%,-50%);color:#87938a;font-size:14px;font-weight:700;z-index:2}
+#selectedQuotePage .selected-quote-table tbody td:nth-child(4)::after{content:"=";position:absolute;right:-8px;top:58%;transform:translate(50%,-50%);color:#87938a;font-size:14px;font-weight:700;z-index:2}
+#selectedQuotePage .selected-quote-table tbody td:nth-child(6){font-size:13px;font-weight:800;overflow-wrap:anywhere}
+#selectedQuotePage .selected-quote-table tbody td:nth-child(6)::before{margin-bottom:5px}
+}
+</style>
 </head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
@@ -1422,7 +1449,7 @@ function renderSelectedQuote(){
  const type=$('selectedQuotePrice').value||'price',items=products.filter(p=>quoteSelectedIds.has(String(p.id))&&p.isActive!==false);$('selectedQuoteCount').textContent=items.length+' sản phẩm được chọn';let total=0;
  $('selectedQuoteItems').innerHTML='<div class="selected-quote-table-wrap"><table class="selected-quote-table"><thead><tr><th>STT</th><th>Sản phẩm</th><th>Đơn vị</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th><th></th></tr></thead><tbody>'+items.map((p,i)=>{
  const qty=normalizeQuoteQuantity(quoteQuantities[p.id]??defaultQuoteQuantity(p,type)),price=quoteSelectedUnitPrice(p,type),line=price*qty;total+=line;
- return '<tr><td>'+(i+1)+'</td><td><div class="quote-product-cell">'+((p.images?.[0]||p.image)?'<img class="quote-product-thumb" src="'+esc(p.images?.[0]||p.image)+'" alt="'+esc(p.name)+'" loading="lazy">':'<span class="quote-product-thumb quote-product-thumb-empty">D</span>')+'<div class="quote-product-copy"><div class="quote-product-name">'+esc(p.name)+'</div><small>'+esc(p.category||'')+'</small></div></div></td><td>'+esc(p.unit||'—')+'</td><td><input type="number" min="0.001" step="any" class="quote-qty" data-quote-qty="'+esc(p.id)+'" value="'+qty+'"></td><td><div class="quote-price-picker"><output class="quote-price-input quote-price-value" data-quote-price="'+esc(p.id)+'">'+money(price)+'</output><button type="button" class="quote-price-level-btn" data-quote-level-toggle="'+esc(p.id)+'">Mức giá ▾</button><div class="quote-price-level-menu" data-quote-level-menu="'+esc(p.id)+'" hidden><button type="button" data-quote-tier="price" data-quote-product="'+esc(p.id)+'">Giá bán lẻ · từ '+(p.pricingQuantities?.price||1)+' '+esc(p.unit||'đơn vị')+' · '+money(p.price)+'</button><button type="button" data-quote-tier="priceSi" data-quote-product="'+esc(p.id)+'">Giá bán sỉ · từ '+(p.pricingQuantities?.priceSi||1)+' '+esc(p.unit||'đơn vị')+' · '+money(p.priceSi)+'</button><button type="button" data-quote-tier="priceBuon" data-quote-product="'+esc(p.id)+'">Giá bán buôn · từ '+(p.pricingQuantities?.priceBuon||1)+' '+esc(p.unit||'đơn vị')+' · '+money(p.priceBuon)+'</button><button type="button" data-quote-tier="priceDaiLi" data-quote-product="'+esc(p.id)+'">Giá đại lý · từ '+(p.pricingQuantities?.priceDaiLi||1)+' '+esc(p.unit||'đơn vị')+' · '+money(p.priceDaiLi)+'</button></div></div></td><td class="quote-line-total">'+money(line)+'</td><td><button type="button" class="quote-remove" data-quote-remove="'+esc(p.id)+'">Bỏ</button></td></tr>'
+ return '<tr><td>'+(i+1)+'</td><td><div class="quote-product-cell">'+((p.images?.[0]||p.image)?'<img class="quote-product-thumb" src="'+esc(p.images?.[0]||p.image)+'" alt="'+esc(p.name)+'" loading="lazy">':'<span class="quote-product-thumb quote-product-thumb-empty">D</span>')+'<div class="quote-product-copy"><div class="quote-product-name">'+esc(p.name)+'</div><small class="quote-product-meta"><span>'+esc(p.category||'')+'</span><span class="quote-unit-inline"> · '+esc(p.unit||'—')+'</span></small></div></div></td><td>'+esc(p.unit||'—')+'</td><td><input type="number" min="0.001" step="any" class="quote-qty" data-quote-qty="'+esc(p.id)+'" value="'+qty+'"></td><td><div class="quote-price-picker"><output class="quote-price-input quote-price-value" data-quote-price="'+esc(p.id)+'">'+money(price)+'</output><button type="button" class="quote-price-level-btn" data-quote-level-toggle="'+esc(p.id)+'">Mức giá ▾</button><div class="quote-price-level-menu" data-quote-level-menu="'+esc(p.id)+'" hidden><button type="button" data-quote-tier="price" data-quote-product="'+esc(p.id)+'">Giá bán lẻ · từ '+(p.pricingQuantities?.price||1)+' '+esc(p.unit||'đơn vị')+' · '+money(p.price)+'</button><button type="button" data-quote-tier="priceSi" data-quote-product="'+esc(p.id)+'">Giá bán sỉ · từ '+(p.pricingQuantities?.priceSi||1)+' '+esc(p.unit||'đơn vị')+' · '+money(p.priceSi)+'</button><button type="button" data-quote-tier="priceBuon" data-quote-product="'+esc(p.id)+'">Giá bán buôn · từ '+(p.pricingQuantities?.priceBuon||1)+' '+esc(p.unit||'đơn vị')+' · '+money(p.priceBuon)+'</button><button type="button" data-quote-tier="priceDaiLi" data-quote-product="'+esc(p.id)+'">Giá đại lý · từ '+(p.pricingQuantities?.priceDaiLi||1)+' '+esc(p.unit||'đơn vị')+' · '+money(p.priceDaiLi)+'</button></div></div></td><td class="quote-line-total">'+money(line)+'</td><td><button type="button" class="quote-remove" data-quote-remove="'+esc(p.id)+'">Bỏ</button></td></tr>'
  }).join('')+'</tbody></table></div>';$('selectedQuoteTotal').innerHTML='<span>Tổng cộng</span><strong>'+money(total)+'</strong>';updateQuoteButton()
 }
 async function sendQuoteImageToZalo(){
