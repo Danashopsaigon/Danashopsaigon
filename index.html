@@ -655,6 +655,43 @@
 }
 
 </style>
+<style>
+
+/* Mobile quote equation: unit price × quantity = line total */
+@media(max-width:650px){
+  #selectedQuotePage .selected-quote-table tbody tr{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.08fr);
+    gap:7px 9px;align-items:end;
+  }
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(3){
+    grid-column:1/-1;display:flex;flex-direction:row;align-items:center;gap:5px;
+    color:#758279;font-size:11px;line-height:1.2;
+  }
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(3)::before{content:"Đơn vị:";display:inline;margin:0;font-size:10px}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(5){grid-column:1;grid-row:3}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(4){grid-column:2;grid-row:3}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6){grid-column:3;grid-row:3}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(5)::before{content:"Đơn giá"}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(4)::before{content:"Số lượng"}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6)::before{content:"Thành tiền"}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(5),
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(4){position:relative}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(5)::after{
+    content:"×";position:absolute;right:-9px;top:48%;transform:translate(50%,-50%);
+    color:#87938a;font-size:15px;font-weight:700;z-index:2;
+  }
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(4)::after{
+    content:"=";position:absolute;right:-9px;top:48%;transform:translate(50%,-50%);
+    color:#87938a;font-size:15px;font-weight:700;z-index:2;
+  }
+  #selectedQuotePage .quote-price-picker{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+  #selectedQuotePage .quote-price-picker .quote-price-input{width:100%;min-width:0;min-height:37px;padding:6px;font-size:14px}
+  #selectedQuotePage .quote-price-level-btn{width:100%;min-height:27px;padding:4px 5px;font-size:10px}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6){font-size:14px;font-weight:800}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6)::before{margin-bottom:3px}
+}
+
+</style>
 </head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
