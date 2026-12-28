@@ -585,11 +585,52 @@
 .contact-meta{font-size:14px;font-weight:400;letter-spacing:-.015em}
 .contact-meta a{font-weight:600}
 .contact-tagline{font-weight:400;letter-spacing:-.015em}
+
+/* DANA Recipe Hub */
+.recipe-section{padding:42px 0 48px;background:#f5f3ed}
+.recipe-intro{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:20px}
+.recipe-intro h2{font:600 clamp(26px,3vw,34px)/1.15 'Playfair Display',serif;margin:7px 0;color:#203c31}
+.recipe-intro p{margin:0;color:#718078;font-size:13px;max-width:620px}
+.recipe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.recipe-card{background:#fff;border:1px solid #e6e5dc;border-radius:13px;overflow:hidden;box-shadow:0 5px 18px #253a2b0a}
+.recipe-card-top{padding:18px 18px 12px;background:linear-gradient(135deg,#fffdf8,#f1f4ed)}
+.recipe-kicker{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#9b7952;font-weight:800}
+.recipe-card h3{font:600 22px 'Playfair Display',serif;margin:6px 0;color:#203c31}
+.recipe-card-top p{font-size:12px;color:#6d7b72;margin:0;min-height:38px}
+.recipe-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.recipe-meta span{font-size:10px;background:#edf2e9;color:#46604e;border-radius:20px;padding:5px 9px}
+.recipe-card-body{padding:15px 18px 18px}
+.recipe-card-body h4{font-size:12px;margin:0 0 9px;color:#324d3e}
+.recipe-ingredients{display:grid;gap:7px;margin:0 0 14px;padding:0;list-style:none}
+.recipe-ingredients li{display:flex;justify-content:space-between;gap:10px;font-size:11px;border-bottom:1px solid #f0f1ec;padding-bottom:6px}
+.recipe-ingredients li span:first-child{color:#4d5c52}
+.recipe-ingredients li b{font-weight:700;color:#253e31;white-space:nowrap}
+.recipe-match{font-size:10px;color:#66806c;margin:0 0 12px}
+.recipe-match.none{color:#9a7861}
+.recipe-steps{font-size:12px;line-height:1.75;color:#59665d;padding-left:18px;margin:0 0 14px}
+.recipe-steps li{margin:4px 0}
+.recipe-actions{display:flex;gap:8px;flex-wrap:wrap}
+.recipe-actions button{border:1px solid #d7e0d4;background:#fff;color:#31513f;padding:9px 11px;border-radius:6px;font-size:10px;font-weight:800}
+.recipe-actions button.primary{background:#254b40;color:#fff;border-color:#254b40}
+.recipe-search{width:min(360px,100%);height:42px;border:1px solid #dce3d9;border-radius:7px;padding:0 12px;background:#fff}
+@media(max-width:850px){.recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.recipe-section{padding:30px 0}.recipe-intro{align-items:stretch;flex-direction:column}.recipe-grid{grid-template-columns:1fr}.recipe-card-top{padding:16px}.recipe-card-body{padding:14px 16px}}
+
 </style></head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
 <header class="header"><div class="wrap nav"><a class="brand" href="#top"><span class="brandmark"><img src="assets/dana-original-logo.svg" alt="Logo DANA"></span><span><strong>Danashopsaigon</strong><small>SAIGON · BAKING SUPPLIES</small></span></a><div class="navright"><a class="navlink" href="#catalog">Danh mục sản phẩm</a><a class="navlink" href="#contact">Liên hệ</a><button class="adminbtn" id="adminOpen">QUẢN TRỊ ↗</button></div></div></header>
 <main id="top"><section class="hero"><div class="wrap hero-inner"><div><div class="eyebrow" id="heroEyebrow">Baking ingredients & tools</div><h1 id="heroTitle">Khơi nguồn cảm hứng<br>từ căn bếp của bạn.</h1><p id="heroDescription">DANA SHOP SAIGON đồng hành cùng người yêu làm bánh với danh mục nguyên liệu và dụng cụ được tuyển chọn đa dạng.</p><div class="benefits" id="heroBenefits"><span class="benefit"><i class="dot"></i> Danh mục đa dạng</span><span class="benefit"><i class="dot"></i> Giá bán rõ ràng</span><span class="benefit"><i class="dot"></i> Tư vấn tận tâm</span></div></div><div class="hero-art"><div class="art-card"><span>DANA</span><small>BAKING SUPPLIES · SAIGON</small></div></div></div></section>
+
+<section class="recipe-section" id="recipes">
+ <div class="wrap">
+  <div class="recipe-intro">
+   <div><div class="eyebrow">DANA BAKING GUIDE</div><h2>Công thức làm bánh</h2><p>Khám phá công thức, xem định lượng và tìm nhanh nguyên liệu đang được DANA kinh doanh.</p></div>
+   <input class="recipe-search" id="recipeSearch" type="search" placeholder="Tìm công thức: Nougat, Tiramisu...">
+  </div>
+  <div class="recipe-grid" id="recipeGrid"></div>
+ </div>
+</section>
 <section class="featured-section" id="featuredSection" hidden><div class="wrap"><div class="featured-panel"><div class="featured-head"><h2>Danh mục nổi bật</h2><span>Chọn nhanh theo nhóm sản phẩm</span></div><div class="featured-grid" id="featuredGrid"></div></div></div></section>
 <section class="section" id="catalog"><div class="wrap"><div class="sectionhead"><div><div class="eyebrow">Explore our products</div><h2>Danh mục sản phẩm</h2></div><div class="count" id="count">Đang tải sản phẩm...</div></div><div id="featuredFilterBanner" hidden style="display:none;margin:0 0 16px;padding:14px 18px;border:1px solid #d9e4d7;border-radius:12px;background:#f0f5ee;align-items:center;justify-content:space-between;gap:12px"><div><strong id="featuredFilterTitle" style="font-size:18px;color:#183b2e"></strong><div id="featuredFilterSubtitle" style="font-size:13px;color:#68766d;margin-top:3px"></div></div><button type="button" id="clearFeaturedFilter" class="action light" style="white-space:nowrap">← Xem tất cả sản phẩm</button></div><div class="toolbar"><input id="search" class="field" placeholder="⌕  Tìm nhanh sản phẩm, thương hiệu... (ví dụ: whipping, bơ, cacao)" autocomplete="off"><select id="category" class="field"><option value="">Tất cả danh mục</option></select><input type="hidden" id="priceType" value="price"><select id="catalogSort" class="field" aria-label="Sắp xếp sản phẩm"><option value="name-asc">Sắp xếp: Tên A–Z</option><option value="price-asc">Giá thấp đến cao</option><option value="price-desc">Giá cao đến thấp</option></select><div class="catalog-extra-filters"><label>Giá từ<input id="catalogMinPrice" class="field" type="number" min="0" inputmode="numeric" placeholder="Tối thiểu"></label><label>Đến giá<input id="catalogMaxPrice" class="field" type="number" min="0" inputmode="numeric" placeholder="Tối đa"></label><button type="button" id="clearCatalogFilters" class="action light">Xóa bộ lọc</button></div><div class="quote-actions"><button class="action light" id="copyQuoteLink">Sao chép link báo giá</button><button class="action light" id="printQuote">In bảng giá</button><button class="action light" id="openSelectedQuote">Báo giá sản phẩm (0)</button></div></div><div class="grid" id="products"></div><div class="pagination" id="pagination"></div></div></section><section id="selectedQuotePage" class="selected-quote-page" hidden><div class="wrap"><div class="featured-page-head"><div><div class="eyebrow">DANA SHOP SAIGON · BAKING SUPPLIES</div><h1>Báo giá sản phẩm</h1><p id="selectedQuoteCount">Danh sách sản phẩm khách hàng lựa chọn.</p></div><div class="featured-page-tools"><button type="button" class="back-featured" id="backToCatalogFromQuote">← Quay lại sản phẩm</button></div></div><div class="selected-quote-meta"><label>Tên khách hàng<input id="quoteCustomerName" class="field" placeholder="Nhập tên khách hàng"></label><label>Số điện thoại<input id="quoteCustomerPhone" class="field" placeholder="Nhập số điện thoại"></label><label>Loại giá<select id="selectedQuotePrice" class="field"><option value="price">Giá lẻ</option><option value="priceSi">Giá sỉ</option><option value="priceBuon">Giá buôn</option><option value="priceDaiLi">Giá đại lý</option></select></label></div><div id="selectedQuoteItems"></div><div class="selected-quote-total" id="selectedQuoteTotal"></div><div class="selected-quote-actions"><button type="button" class="action light" id="backToCatalogFromQuote2">← Chọn thêm sản phẩm</button><button type="button" class="action" id="printSelectedQuote">In / Lưu báo giá PDF</button><button type="button" class="action" id="paySelectedQuote" hidden>Thanh Toán</button></div></div></section><section class="featured-page" id="featuredPage" hidden><div class="wrap"><div class="featured-page-head"><div><div class="eyebrow">DANA SHOP SAIGON · BAKING SUPPLIES</div><h1 id="featuredPageTitle">Danh mục sản phẩm</h1><p id="featuredPageDescription">Các mặt hàng trong danh mục đã chọn.</p></div><div class="featured-page-tools"><span class="featured-page-count" id="featuredPageCount"></span><button type="button" class="back-featured" id="backFeaturedHome">← Trang chủ</button></div></div><div class="toolbar"><input type="hidden" id="featuredPagePrice" value="price"></div><div class="grid" id="featuredPageProducts"></div><div class="pagination" id="featuredPagePagination"></div></div></section></main>
 <footer id="contact" class="contact-footer">
@@ -1136,6 +1177,39 @@ function setBannerPalette(name){
  Object.entries(map).forEach(([id,val])=>$(id).value=val);
 }
 document.querySelectorAll('[data-palette]').forEach(b=>b.addEventListener('click',()=>setBannerPalette(b.dataset.palette)));
+
+
+const DANA_RECIPES=[
+ {id:'nougat',name:'Kẹo Nougat',category:'Kẹo & bánh ngọt',desc:'Kẹo sữa dẻo mềm, kết hợp các loại hạt và trái cây sấy.',time:'35–45 phút',yield:'Khoảng 25–30 viên',ingredients:[
+  ['Marshmallow','200 g',['marshmallow']],['Bơ lạt','50 g',['bơ lạt','butter']],['Sữa bột nguyên kem','100 g',['sữa bột']],['Hạnh nhân','80 g',['hạnh nhân']],['Hạt điều','50 g',['hạt điều']],['Nam việt quất sấy','50 g',['nam việt quất']],['Bánh quy hoặc bánh gạo','40 g',['bánh quy','bánh gạo']]
+ ],steps:['Rang nhẹ các loại hạt, để nguội; chuẩn bị sẵn trái cây sấy.','Đun chảy bơ ở lửa nhỏ, cho marshmallow vào đảo đến khi tan mịn.','Tắt bếp, rây sữa bột vào và trộn nhanh đến khi hòa quyện.','Cho hạt, trái cây sấy và bánh quy vào, trộn đều.','Ép hỗn hợp vào khuôn có lót giấy nến, để nguội rồi cắt viên.'],note:'Công thức mẫu tham khảo; độ dẻo phụ thuộc loại marshmallow và nhiệt khi nấu.'},
+ {id:'tiramisu',name:'Bánh Tiramisu',category:'Bánh lạnh',desc:'Các lớp bánh thấm cà phê cùng kem mascarpone béo mịn, phủ cacao.',time:'30 phút + làm lạnh',yield:'Khuôn vuông 16 cm (4–6 phần)',ingredients:[
+  ['Mascarpone','250 g',['mascarpone']],['Whipping cream','200 ml',['whipping cream','kem whipping']],['Đường','60 g',['đường']],['Cà phê espresso đậm','120 ml',['cà phê']],['Bánh ladyfinger','150 g',['ladyfinger','savioardi']],['Bột cacao','10 g',['bột cacao','cacao']],['Trứng tiệt trùng hoặc bỏ qua','2 lòng đỏ',['trứng']]
+ ],steps:['Đánh mascarpone với một phần đường đến khi mịn.','Đánh whipping cream lạnh với phần đường còn lại đến bông mềm.','Fold kem whipping vào mascarpone nhẹ tay.','Nhúng nhanh ladyfinger qua cà phê, xếp một lớp vào khuôn.','Phủ kem, lặp lại các lớp; làm lạnh ít nhất 6 giờ.','Rây cacao lên mặt bánh trước khi dùng.'],note:'Để an toàn thực phẩm, ưu tiên trứng đã tiệt trùng; công thức này có thể làm không dùng trứng.'},
+ {id:'sponge',name:'Bánh bông lan cơ bản',category:'Bánh nướng',desc:'Cốt bánh mềm nhẹ, phù hợp ăn trực tiếp hoặc dùng làm bánh kem.',time:'50–60 phút',yield:'Khuôn tròn 18 cm',ingredients:[
+  ['Trứng gà','4 quả',['trứng']],['Đường','100 g',['đường']],['Bột mì làm bánh','100 g',['bột mì']],['Sữa tươi','30 ml',['sữa tươi']],['Dầu ăn','30 ml',['dầu ăn']],['Muối','1 g',['muối']],['Vani','3 ml',['vani']]
+ ],steps:['Làm nóng lò ở 160°C; lót giấy nến đáy khuôn.','Đánh trứng với đường đến khi bông đặc, nhấc que tạo vân.','Rây bột mì vào, fold nhẹ tay để giữ bọt khí.','Trộn sữa và dầu, lấy một phần bột hòa đều rồi fold ngược lại.','Đổ khuôn, nướng khoảng 35–40 phút tùy lò; kiểm tra bánh chín.','Để nguội trên rack trước khi cắt hoặc trang trí.'],note:'Nhiệt độ và thời gian có thể thay đổi theo loại lò và khuôn.'}
+];
+function recipeProductMatches(aliases){
+ const norm=aliases.map(normalizeSearchText);
+ return products.filter(p=>{const n=normalizeSearchText(p.name||'');return norm.some(a=>n.includes(a)||a.includes(n))}).slice(0,5);
+}
+function renderRecipes(){
+ const grid=$('recipeGrid');if(!grid)return;
+ const q=normalizeSearchText($('recipeSearch')?.value||'');
+ const items=DANA_RECIPES.filter(r=>!q||normalizeSearchText([r.name,r.category,r.desc,...r.ingredients.map(x=>x[0])].join(' ')).includes(q));
+ grid.innerHTML=items.map(r=>{
+  const matched=r.ingredients.map(i=>({ingredient:i,products:recipeProductMatches(i[2])}));
+  const count=matched.filter(x=>x.products.length).length;
+  return '<article class="recipe-card"><div class="recipe-card-top"><div class="recipe-kicker">'+r.category+'</div><h3>'+r.name+'</h3><p>'+r.desc+'</p><div class="recipe-meta"><span>◷ '+r.time+'</span><span>♧ '+r.yield+'</span></div></div><div class="recipe-card-body"><h4>Nguyên liệu</h4><ul class="recipe-ingredients">'+matched.map(x=>'<li><span>'+x.ingredient[0]+'</span><b>'+x.ingredient[1]+'</b></li>').join('')+'</ul><p class="recipe-match '+(count?'':'none')+'">'+count+'/'+r.ingredients.length+' nhóm nguyên liệu có sản phẩm DANA khớp tên. '+(count?'Bấm để tìm trong danh mục.':'Chưa tìm thấy sản phẩm khớp tự động.')+'</p><h4>Cách làm</h4><ol class="recipe-steps">'+r.steps.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="recipe-actions"><button class="primary" type="button" data-recipe-search="'+r.id+'">Tìm nguyên liệu DANA</button><button type="button" data-recipe-copy="'+r.id+'">Sao chép nguyên liệu</button></div><p class="recipe-match">'+r.note+'</p></div></article>';
+ }).join('')||'<div class="empty">Chưa tìm thấy công thức phù hợp.</div>';
+}
+$('recipeSearch')?.addEventListener('input',renderRecipes);
+$('recipeGrid')?.addEventListener('click',e=>{
+ const search=e.target.closest('[data-recipe-search]');
+ if(search){const recipe=DANA_RECIPES.find(r=>r.id===search.dataset.recipeSearch);if(!recipe)return;const first=recipe.ingredients.map(x=>x[0]).find(n=>recipeProductMatches(recipe.ingredients.find(x=>x[0]===n)[2]).length);if(first){$('search').value=first;$('category').value='';page=1;render();$('catalog').scrollIntoView({behavior:'smooth',block:'start'})}else toast('Chưa tìm thấy sản phẩm trùng tên nguyên liệu trong danh mục DANA.');return}
+ const copy=e.target.closest('[data-recipe-copy]');if(copy){const recipe=DANA_RECIPES.find(r=>r.id===copy.dataset.recipeCopy);if(!recipe)return;const text=recipe.name+'\n'+recipe.ingredients.map(x=>x[0]+': '+x[1]).join('\n');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast('Đã sao chép danh sách nguyên liệu.')).catch(()=>toast('Không thể sao chép trên trình duyệt này.'));else toast('Trình duyệt không hỗ trợ sao chép.')}
+});
 
 async function init(){
   // Luôn khởi tạo trang chủ ở trạng thái hiển thị; trang báo giá chỉ mở khi người dùng bấm nút.
