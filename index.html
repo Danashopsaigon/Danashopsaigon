@@ -832,6 +832,33 @@
 }
 
 </style>
+<style>
+
+/* Mobile quotation: clean aligned bold fields without multiplication symbols */
+@media(max-width:650px){
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(5)::after,
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(4)::after{
+    content:none!important;display:none!important;
+  }
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(5)::before,
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(4)::before,
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6)::before{
+    text-align:center!important;font-weight:800!important;
+  }
+  #selectedQuotePage .quote-price-picker .quote-price-input,
+  #selectedQuotePage .quote-qty{
+    text-align:center!important;font-weight:800!important;
+  }
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6){
+    text-align:center!important;align-items:center!important;
+    font-weight:800!important;
+  }
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6)::before{
+    width:100%;text-align:center!important;font-weight:800!important;
+  }
+}
+
+</style>
 </head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
