@@ -591,15 +591,15 @@
 .recipe-intro{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:20px}
 .recipe-intro h2{font:600 clamp(26px,3vw,34px)/1.15 'Playfair Display',serif;margin:7px 0;color:#203c31}
 .recipe-intro p{margin:0;color:#718078;font-size:13px;max-width:620px}
-.recipe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.recipe-card{background:#fff;border:1px solid #e6e5dc;border-radius:13px;overflow:hidden;box-shadow:0 5px 18px #253a2b0a}
-.recipe-card-top{padding:18px 18px 12px;background:linear-gradient(135deg,#fffdf8,#f1f4ed)}
-.recipe-kicker{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#9b7952;font-weight:800}
-.recipe-card h3{font:600 22px 'Playfair Display',serif;margin:6px 0;color:#203c31}
-.recipe-card-top p{font-size:12px;color:#6d7b72;margin:0;min-height:38px}
-.recipe-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.recipe-meta span{font-size:10px;background:#edf2e9;color:#46604e;border-radius:20px;padding:5px 9px}
-.recipe-card-body{padding:15px 18px 18px}
+.recipe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.recipe-card{background:#fff;border:1px solid #e6e5dc;border-radius:10px;overflow:hidden;box-shadow:0 3px 12px #253a2b08}
+.recipe-card summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#fffdf8,#f1f4ed)}
+.recipe-card summary::-webkit-details-marker{display:none}
+.recipe-card summary:after{content:'＋';font:400 19px 'Be Vietnam Pro',sans-serif;color:#9b7952;flex:none}
+.recipe-card[open] summary:after{content:'−'}
+.recipe-card summary:hover{background:#edf2e9}
+.recipe-card h3{font:600 20px 'Playfair Display',serif;margin:0;color:#203c31}
+.recipe-card-body{padding:17px 18px 18px;border-top:1px solid #edf0e9}
 .recipe-card-body h4{font-size:12px;margin:0 0 9px;color:#324d3e}
 .recipe-ingredients{display:grid;gap:7px;margin:0 0 14px;padding:0;list-style:none}
 .recipe-ingredients li{display:flex;justify-content:space-between;gap:10px;font-size:11px;border-bottom:1px solid #f0f1ec;padding-bottom:6px}
@@ -614,7 +614,7 @@
 .recipe-actions button.primary{background:#254b40;color:#fff;border-color:#254b40}
 .recipe-search{width:min(360px,100%);height:42px;border:1px solid #dce3d9;border-radius:7px;padding:0 12px;background:#fff}
 @media(max-width:850px){.recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.recipe-section{padding:30px 0}.recipe-intro{align-items:stretch;flex-direction:column}.recipe-grid{grid-template-columns:1fr}.recipe-card-top{padding:16px}.recipe-card-body{padding:14px 16px}}
+@media(max-width:600px){.recipe-section{padding:30px 0}.recipe-intro{align-items:stretch;flex-direction:column}.recipe-grid{grid-template-columns:1fr}.recipe-card summary{padding:15px 16px}.recipe-card h3{font-size:19px}.recipe-card-body{padding:14px 16px}}
 
 </style></head>
 <body>
@@ -1201,7 +1201,7 @@ function renderRecipes(){
  grid.innerHTML=items.map(r=>{
   const matched=r.ingredients.map(i=>({ingredient:i,products:recipeProductMatches(i[2])}));
   const count=matched.filter(x=>x.products.length).length;
-  return '<article class="recipe-card"><div class="recipe-card-top"><div class="recipe-kicker">'+r.category+'</div><h3>'+r.name+'</h3><p>'+r.desc+'</p><div class="recipe-meta"><span>◷ '+r.time+'</span><span>♧ '+r.yield+'</span></div></div><div class="recipe-card-body"><h4>Nguyên liệu</h4><ul class="recipe-ingredients">'+matched.map(x=>'<li><span>'+x.ingredient[0]+'</span><b>'+x.ingredient[1]+'</b></li>').join('')+'</ul><p class="recipe-match '+(count?'':'none')+'">'+count+'/'+r.ingredients.length+' nhóm nguyên liệu có sản phẩm DANA khớp tên. '+(count?'Bấm để tìm trong danh mục.':'Chưa tìm thấy sản phẩm khớp tự động.')+'</p><h4>Cách làm</h4><ol class="recipe-steps">'+r.steps.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="recipe-actions"><button class="primary" type="button" data-recipe-search="'+r.id+'">Tìm nguyên liệu DANA</button><button type="button" data-recipe-copy="'+r.id+'">Sao chép nguyên liệu</button></div><p class="recipe-match">'+r.note+'</p></div></article>';
+  return '<details class="recipe-card"><summary><h3>'+r.name+'</h3></summary><div class="recipe-card-body"><div class="recipe-kicker">'+r.category+'</div><p style="font-size:12px;color:#6d7b72;margin:5px 0 13px">'+r.desc+'</p><div class="recipe-meta"><span>◷ '+r.time+'</span><span>♧ '+r.yield+'</span></div><h4 style="font-size:12px;margin:17px 0 9px;color:#324d3e">Nguyên liệu</h4><ul class="recipe-ingredients">'+matched.map(x=>'<li><span>'+x.ingredient[0]+'</span><b>'+x.ingredient[1]+'</b></li>').join('')+'</ul><p class="recipe-match '+(count?'':'none')+'">'+count+'/'+r.ingredients.length+' nhóm nguyên liệu có sản phẩm DANA khớp tên. '+(count?'Bấm để tìm trong danh mục.':'Chưa tìm thấy sản phẩm khớp tự động.')+'</p><h4 style="font-size:12px;margin:15px 0 9px;color:#324d3e">Cách làm</h4><ol class="recipe-steps">'+r.steps.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="recipe-actions"><button class="primary" type="button" data-recipe-search="'+r.id+'">Tìm nguyên liệu DANA</button><button type="button" data-recipe-copy="'+r.id+'">Sao chép nguyên liệu</button></div><p class="recipe-match">'+r.note+'</p></div></details>';
  }).join('')||'<div class="empty">Chưa tìm thấy công thức phù hợp.</div>';
 }
 $('recipeSearch')?.addEventListener('input',renderRecipes);
