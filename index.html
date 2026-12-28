@@ -719,6 +719,44 @@
 #selectedQuotePage .selected-quote-table tbody td:nth-child(6)::before{margin-bottom:5px}
 }
 </style>
+<style>
+
+/* Fix mobile quote: keep all three calculation fields on one compact row */
+@media(max-width:650px){
+  #selectedQuotePage .selected-quote-table tbody tr{
+    grid-template-columns:minmax(0,1.08fr) minmax(0,.82fr) minmax(0,1fr)!important;
+    grid-auto-rows:auto;align-items:start!important;gap:7px 8px!important;
+  }
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(5),
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(4),
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6){
+    grid-row:2!important;align-self:start!important;min-height:0!important;height:auto!important;
+    display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+  }
+  #selectedQuotePage .quote-price-picker{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    gap:3px!important;min-width:0!important;width:100%!important;height:auto!important;
+  }
+  #selectedQuotePage .quote-price-picker .quote-price-input{
+    display:block!important;flex:none!important;width:100%!important;min-width:0!important;
+    height:38px!important;min-height:38px!important;max-height:38px!important;
+    padding:5px 6px!important;font-size:13px!important;box-sizing:border-box!important;
+  }
+  #selectedQuotePage .quote-qty{
+    width:100%!important;height:38px!important;min-height:38px!important;max-height:38px!important;
+    padding:5px 6px!important;font-size:13px!important;box-sizing:border-box!important;
+  }
+  #selectedQuotePage .quote-price-level-btn{
+    width:100%!important;height:25px!important;min-height:25px!important;padding:2px 4px!important;
+    font-size:10px!important;line-height:1.2!important;
+  }
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(5)::after,
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(4)::after{top:42px!important}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6){font-size:13px!important;line-height:38px!important}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6)::before{line-height:1.2!important;margin-bottom:7px!important}
+}
+
+</style>
 </head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
