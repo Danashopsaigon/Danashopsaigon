@@ -622,7 +622,40 @@
 @media(max-width:850px){.recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.recipe-section{padding:30px 0}.recipe-intro{align-items:stretch;flex-direction:column}.recipe-grid{grid-template-columns:1fr}.recipe-card summary{padding:15px 16px}.recipe-card h3{font-size:19px}.recipe-card-body{padding:14px 16px}}
 
-</style></head>
+</style><style>
+
+/* DANA compact mobile quotation cards */
+@media(max-width:650px){
+  #selectedQuotePage .selected-quote-table tbody{gap:8px}
+  #selectedQuotePage .selected-quote-table tbody tr{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:8px 10px;padding:10px 11px;border-radius:11px
+  }
+  #selectedQuotePage .selected-quote-table tbody td{font-size:12px;line-height:1.35}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(2){padding-right:25px}
+  #selectedQuotePage .quote-product-cell{gap:9px}
+  #selectedQuotePage .quote-product-thumb{width:48px;height:48px;flex-basis:48px}
+  #selectedQuotePage .quote-product-copy .quote-product-name{font-size:13px;line-height:1.3}
+  #selectedQuotePage .quote-product-copy small{font-size:10px;margin-top:2px}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(3)::before,
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(4)::before,
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(5)::before,
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6)::before{margin-bottom:3px;font-size:10px}
+  #selectedQuotePage .quote-qty,
+  #selectedQuotePage .quote-price-input{min-height:38px;padding:7px 9px;font-size:15px}
+  #selectedQuotePage .quote-price-picker{
+    display:flex;flex-direction:row;align-items:center;gap:5px;flex-wrap:wrap;min-width:0
+  }
+  #selectedQuotePage .quote-price-picker .quote-price-input{flex:1 1 95px;width:auto;min-width:0}
+  #selectedQuotePage .quote-price-level-btn{width:auto;min-height:34px;padding:6px 8px;font-size:11px;flex:0 0 auto}
+  #selectedQuotePage .quote-price-level-menu{position:absolute;top:calc(100% + 4px);right:0;width:min(240px,78vw);z-index:40;box-shadow:0 5px 18px #0002}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(6){font-size:14px}
+  #selectedQuotePage .selected-quote-table tbody td:nth-child(7){grid-column:1/-1}
+  #selectedQuotePage .quote-remove{min-height:30px;padding:5px 12px}
+}
+
+</style>
+</head>
 <body>
 <div class="topline" id="topLineText">Nguyên liệu & dụng cụ làm bánh · DANA SHOP SAIGON</div>
 <header class="header"><div class="wrap nav"><a class="brand" href="#top"><span class="brandmark"><img src="assets/dana-original-logo.svg" alt="Logo DANA"></span><span><strong>Danashopsaigon</strong><small>SAIGON · BAKING SUPPLIES</small></span></a><div class="navright"><a class="navlink" href="#catalog">Danh mục sản phẩm</a><a class="navlink" href="#contact">Liên hệ</a><button class="adminbtn" id="adminOpen">QUẢN TRỊ ↗</button></div></div></header>
