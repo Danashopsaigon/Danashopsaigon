@@ -1661,6 +1661,19 @@ $('recipeGrid')?.addEventListener('click',e=>{
  const copy=e.target.closest('[data-recipe-copy]');if(copy){const recipe=DANA_RECIPES.find(r=>r.id===copy.dataset.recipeCopy);if(!recipe)return;const text=recipe.name+'\n'+recipe.ingredients.map(x=>x[0]+': '+x[1]).join('\n');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast('Đã sao chép danh sách nguyên liệu.')).catch(()=>toast('Không thể sao chép trên trình duyệt này.'));else toast('Trình duyệt không hỗ trợ sao chép.')}
 });
 
+// Khôi phục ảnh sản phẩm khi Supabase Storage từ chối hoặc lỗi tải ảnh.
+// Proxy có cache riêng, giúp ảnh vẫn hiển thị khi người dùng lướt danh mục.
+document.addEventListener('error',function(event){
+  const img=event.target;
+  if(!(img instanceof HTMLImageElement))return;
+  const source=img.dataset.original||img.currentSrc||img.src||'';
+  if(!source.includes('toyidqenzamlrebiesvi.supabase.co/storage/v1/object/public/'))return;
+  if(img.dataset.danaProxyTried==='1')return;
+  img.dataset.danaProxyTried='1';
+  img.dataset.original=source;
+  img.src='https://images.weserv.nl/?url='+encodeURIComponent(source);
+},true);
+
 async function init(){
   // Luôn khởi tạo trang chủ ở trạng thái hiển thị; trang báo giá chỉ mở khi người dùng bấm nút.
   $('selectedQuotePage').hidden=true;$('top').querySelector('.hero').hidden=false;$('featuredSection').hidden=true;$('catalog').hidden=false;$('featuredPage').hidden=true;document.querySelector('footer#contact').hidden=false;
