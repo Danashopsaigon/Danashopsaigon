@@ -1347,8 +1347,15 @@ function applySiteSettings(v){
 }
 async function loadSiteSettings(){
   const {data,error}=await db.from('site_settings').select('*').eq('id','home').maybeSingle();
-  if(error){console.warn('Site settings:',error.message);applySiteSettings(DEFAULT_SITE_SETTINGS);return}
-  currentSiteSettings=data||DEFAULT_SITE_SETTINGS;applySiteSettings(currentSiteSettings);
+  if(!error){currentSiteSettings=data||DEFAULT_SITE_SETTINGS;applySiteSettings(currentSiteSettings);return}
+  console.warn('Site settings:',error.message,'Đang thử đọc cấu hình dự phòng.');
+  try{
+    const response=await fetch('data/catalog-fallback.json',{cache:'no-store'});
+    if(!response.ok)throw error;
+    const snapshot=await response.json();
+    currentSiteSettings=snapshot.siteSettings||DEFAULT_SITE_SETTINGS;
+  }catch(fallbackError){currentSiteSettings=DEFAULT_SITE_SETTINGS}
+  applySiteSettings(currentSiteSettings);
 }
 function fillSiteSettingsForm(){
   const x={...DEFAULT_SITE_SETTINGS,...(currentSiteSettings||{})};
