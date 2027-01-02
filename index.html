@@ -1811,7 +1811,7 @@ async function openAdmin(){
   if(error)throw error;
   if(data?.session?.user){await activateAdmin(data.session.user);return}
   adminUser=null;adminRole='';
-  $('attendanceOpen').style.display='none';
+
  }catch(e){
   console.error('Khôi phục phiên quản trị:',e);
   $('loginError').textContent='Chưa kiểm tra được phiên đăng nhập do kết nối. Hãy bấm QUẢN TRỊ lại để thử, không cần đăng nhập lại nếu phiên vẫn còn.';
@@ -1827,7 +1827,7 @@ async function activateAdmin(user){
  }
  if(!profile){
   await db.auth.signOut();adminUser=null;adminRole='';
-  $('attendanceOpen').style.display='none';
+
   $('adminPane').classList.add('hidden');$('loginPane').classList.remove('hidden');
   $('loginError').textContent='Tài khoản chưa được cấp quyền quản trị DANA SHOP. Hãy liên hệ chủ dự án để cấp vai trò.';
   return false;
