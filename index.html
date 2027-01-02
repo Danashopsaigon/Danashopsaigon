@@ -1175,10 +1175,25 @@ async function optimizeImageForStorage(file){
   }catch(e){console.warn('Không thể tối ưu ảnh, dùng tệp gốc:',e);return file}
 }
 const STORAGE_CACHE_CONTROL='31536000';
+let staticFallbackPromise=null;
+let catalogReadOnlyFallback=false;
+async function getStaticFallbackData(){
+  if(!staticFallbackPromise)staticFallbackPromise=fetch('data/catalog-fallback.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('Không tải được dữ liệu dự phòng');return r.json()});
+  return staticFallbackPromise;
+}
 async function loadProducts(){
   const all=[];let from=0;const batchSize=1000;
-  while(true){let query=db.from('products').select('id,legacy_id,name,category,unit,description,shopee_url,more_info_url,price_retail,price_wholesale,price_bulk,price_agent,image_url,image_urls,variants,is_active,sort_order').order('sort_order',{ascending:true});if(!adminUser)query=query.eq('is_active',true);const {data,error}=await query.range(from,from+batchSize-1);if(error)throw error;all.push(...(data||[]));if(!data||data.length<batchSize)break;from+=batchSize;}
-  products=all.map(fromDb);catalogOrderCache.clear();refreshCategories();applyQuoteParams();render();
+  try{
+    while(true){let query=db.from('products').select('id,legacy_id,name,category,unit,description,shopee_url,more_info_url,price_retail,price_wholesale,price_bulk,price_agent,image_url,image_urls,variants,is_active,sort_order').order('sort_order',{ascending:true});if(!adminUser)query=query.eq('is_active',true);const {data,error}=await query.range(from,from+batchSize-1);if(error)throw error;all.push(...(data||[]));if(!data||data.length<batchSize)break;from+=batchSize;}
+    catalogReadOnlyFallback=false;products=all.map(fromDb);
+  }catch(error){
+    console.warn('Supabase unavailable; using static catalog:',error);
+    const snapshot=await getStaticFallbackData();
+    catalogReadOnlyFallback=true;adminUser=null;adminRole='';
+    products=(snapshot.products||[]).map(fromDb);
+    toast('Đang xem dữ liệu dự phòng. Chức năng quản trị tạm thời không khả dụng.');
+  }
+  catalogOrderCache.clear();refreshCategories();applyQuoteParams();render();
 }
 
 let currentSiteSettings=null;
@@ -1346,9 +1361,16 @@ function applySiteSettings(v){
   $('contactShopeeIcon').href=x.contact_shopee||'#';
 }
 async function loadSiteSettings(){
-  const {data,error}=await db.from('site_settings').select('*').eq('id','home').maybeSingle();
-  if(error){console.warn('Site settings:',error.message);applySiteSettings(DEFAULT_SITE_SETTINGS);return}
-  currentSiteSettings=data||DEFAULT_SITE_SETTINGS;applySiteSettings(currentSiteSettings);
+  try{
+    const {data,error}=await db.from('site_settings').select('*').eq('id','home').maybeSingle();
+    if(error)throw error;
+    currentSiteSettings=data||DEFAULT_SITE_SETTINGS;applySiteSettings(currentSiteSettings);
+  }catch(error){
+    console.warn('Site settings unavailable:',error);
+    try{const snapshot=await getStaticFallbackData();currentSiteSettings=snapshot.siteSettings||DEFAULT_SITE_SETTINGS;}
+    catch(_){currentSiteSettings=DEFAULT_SITE_SETTINGS;}
+    applySiteSettings(currentSiteSettings);
+  }
 }
 function fillSiteSettingsForm(){
   const x={...DEFAULT_SITE_SETTINGS,...(currentSiteSettings||{})};
