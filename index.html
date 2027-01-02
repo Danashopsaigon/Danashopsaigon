@@ -1161,7 +1161,7 @@ function fromDb(r){const images=Array.isArray(r.image_urls)&&r.image_urls.length
 function toDb(p){const images=(p.images||[]).filter(Boolean);return {name:p.name,category:p.category||'Chưa phân nhóm',unit:p.unit||null,description:p.description||null,shopee_url:safeExternalUrl(p.shopeeUrl)||null,more_info_url:safeExternalUrl(p.moreInfoUrl)||null,price_retail:Number(p.price)||0,price_wholesale:Number(p.priceSi)||0,price_bulk:Number(p.priceBuon)||0,price_agent:Number(p.priceDaiLi)||0,variants:savePricingQuantities(p.pricingQuantities),image_url:images[0]||p.image||null,image_urls:images,is_active:p.isActive!==false}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeExternalUrl(value){const raw=String(value||'').trim();if(!raw)return '';try{const u=new URL(raw);return ['http:','https:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
-function recoverProductImage(img){if(!img)return;const original=img.dataset.original||img.src;if(!img.dataset.proxyTried){img.dataset.original=original;img.dataset.proxyTried='1';img.src='https://images.weserv.nl/?url='+encodeURIComponent(original);return}img.onerror=null;const box=document.createElement('div');box.className='placeholder';box.textContent='Ảnh đang tải lại';img.replaceWith(box)}
+function recoverProductImage(img){if(!img)return;img.onerror=null;const box=document.createElement('div');box.className='placeholder';box.textContent='D';img.replaceWith(box)}
 let catalogUsingStaticFallback=false;
 async function loadProducts(){
   const all=[];let from=0;const batchSize=1000;
